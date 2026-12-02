@@ -9,11 +9,14 @@ public class ThayDoiThongTinFrame extends javax.swing.JFrame {
 
     private QuanLyChung quanLy;
     private TaiKhoan taiKhoanHienTai;
+    private java.awt.Frame parent;
 
     public ThayDoiThongTinFrame(QuanLyChung quanLy, TaiKhoan taiKhoan, java.awt.Frame parent) {
         this.quanLy = quanLy;
+        this.parent = parent;
         this.taiKhoanHienTai = taiKhoan;
         initComponents();
+        jLabel2.setFont(util.UITheme.title());
         this.setTitle("Thay đổi Thông tin cá nhân");
 
         // 3. Điền thông tin hiện tại của người dùng vào các ô
@@ -37,6 +40,8 @@ public class ThayDoiThongTinFrame extends javax.swing.JFrame {
                 jButton_capNhatActionPerformed(evt);
             }
         });
+        jButton_capNhat.addActionListener(this::jButton_capNhatActionPerformed);
+        jButton_huy.addActionListener(this::jButton_huyActionPerformed);
         this.setLocationRelativeTo(parent);
     }
 
@@ -63,8 +68,6 @@ public class ThayDoiThongTinFrame extends javax.swing.JFrame {
         jL_hoTen.setText("Họ tên");
 
         jL_CCCD.setText("CCCD");
-
-        jLabel2.setFont(new java.awt.Font("Tahoma", 0, 18)); // NOI18N
         jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel2.setText("Thay đổi thông tin");
 
@@ -131,23 +134,19 @@ public class ThayDoiThongTinFrame extends javax.swing.JFrame {
     }
 
     private void jButton_capNhatActionPerformed(java.awt.event.ActionEvent evt) {
-        String hoTenMoi = jT_hoTen.getText();
+        String hoTenMoi = jT_hoTen.getText().trim();
         if (hoTenMoi.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Họ tên không được để trống.", "Lỗi", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
-        // Cập nhật cho đối tượng TaiKhoan
-        taiKhoanHienTai.setHoTen(hoTenMoi);
-        quanLy.suaTaiKhoan(taiKhoanHienTai);
-
-        // Cập nhật cho đối tượng HanhKhach tương ứng
-        HanhKhach hanhKhach = quanLy.timHanhKhach(taiKhoanHienTai.getCccd());
-        if (hanhKhach != null) {
-            hanhKhach.setHoTen(hoTenMoi);
-            quanLy.suaHanhKhach(hanhKhach);
+        try {
+            quanLy.capNhatHoTen(taiKhoanHienTai.getTenDangNhap(), hoTenMoi);
+            if (parent instanceof Frame_User f) f.refreshGreeting();
+            if (parent instanceof Frame_Admin f) f.refreshGreeting();
+        } catch (RuntimeException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Không thể cập nhật", JOptionPane.ERROR_MESSAGE); return;
         }
-
         JOptionPane.showMessageDialog(this, "Cập nhật thông tin thành công!");
         this.dispose();
     }

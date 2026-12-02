@@ -9,9 +9,23 @@ import model.QuanLyChung;
 public class PanelThongTinDatVe_User extends javax.swing.JPanel {
 
     private ChuyenBay chuyenBayHienTai;
+    private int quantity = 1;
+    public void setOptions(int value, double min, double max) {
+        quantity = value;
+        jComboBox_hangVe.removeAllItems();
+        ChuyenBay cb = chuyenBayHienTai;
+        if (cb != null) {
+            if (cb.getSoPhoThong()-cb.getSoVeDaBanPhoThong() >= quantity && cb.getGiaPhoThong()>=min && cb.getGiaPhoThong()<=max) jComboBox_hangVe.addItem("Phổ thông");
+            if (cb.getSoThuongGia()-cb.getSoVeDaBanThuongGia() >= quantity && cb.getGiaThuongGia()>=min && cb.getGiaThuongGia()<=max) jComboBox_hangVe.addItem("Thương gia");
+        }
+        jB_xacNhan.setEnabled(jComboBox_hangVe.getItemCount()>0);
+        capNhatGiaVe();
+    }
 
     public PanelThongTinDatVe_User() {
         initComponents();
+        jLabel2.setFont(util.UITheme.title());
+        jT_hoTen.setEditable(false); jT_CCCD.setEditable(false);
         jComboBox_hangVe.addActionListener(e -> capNhatGiaVe());
     }
 
@@ -76,6 +90,7 @@ public class PanelThongTinDatVe_User extends javax.swing.JPanel {
         jL_giá.setText("Giá : ");
 
         jComboBox_hangVe.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Phổ thông", "Thương gia" }));
+        jT_hoTen.setEditable(false); jT_CCCD.setEditable(false);
         jComboBox_hangVe.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jComboBox_hangVeActionPerformed(evt);
@@ -186,8 +201,6 @@ public class PanelThongTinDatVe_User extends javax.swing.JPanel {
         );
 
         add(jPanel1, java.awt.BorderLayout.CENTER);
-
-        jLabel2.setFont(new java.awt.Font("Tahoma", 0, 18)); // NOI18N
         jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel2.setText("Thông tin đặt vé");
         add(jLabel2, java.awt.BorderLayout.PAGE_START);
@@ -251,8 +264,7 @@ public class PanelThongTinDatVe_User extends javax.swing.JPanel {
             jT_soHieu.setText(cb.getSoHieuChuyenBay());
 
             // Lấy tên hãng từ mã máy bay để hiển thị
-            String maHang = quanLy.timMayBay(cb.getSoHieuMayBay()).getMaHang();
-            String tenHang = quanLy.timHang(maHang).getTenHang();
+            String tenHang = quanLy.tenHangCuaChuyenBay(cb);
             jT_hang.setText(tenHang);
 
             String gioDi = cb.getThoiGianDi().format(util.DateTimeUtil.TIME_FORMATTER);
@@ -263,8 +275,8 @@ public class PanelThongTinDatVe_User extends javax.swing.JPanel {
 
             jT_thoiGian.setText(thoiGianDisplay);
             // Cập nhật giá vé mặc định là Phổ thông
-            jComboBox_hangVe.setSelectedIndex(0);
-            jT_gia.setText(String.format("%,.0f VNĐ", cb.getGiaPhoThong()));
+            if(jComboBox_hangVe.getItemCount()>0) jComboBox_hangVe.setSelectedIndex(0);
+            capNhatGiaVe();
         }
     }
 
@@ -287,13 +299,14 @@ public class PanelThongTinDatVe_User extends javax.swing.JPanel {
     private void capNhatGiaVe() {
         if (chuyenBayHienTai != null) {
             String selectedHangVe = (String) jComboBox_hangVe.getSelectedItem();
+            if(selectedHangVe == null) { jT_gia.setText("Không còn hạng vé phù hợp"); return; }
             double giaVe = 0;
             if ("Phổ thông".equals(selectedHangVe)) {
                 giaVe = chuyenBayHienTai.getGiaPhoThong();
             } else if ("Thương gia".equals(selectedHangVe)) {
                 giaVe = chuyenBayHienTai.getGiaThuongGia();
             }
-            jT_gia.setText(String.format("%,.0f VNĐ", giaVe));
+            jT_gia.setText(String.format("%,.0f VNĐ (%d vé)", giaVe * quantity, quantity));
         }
     }
 

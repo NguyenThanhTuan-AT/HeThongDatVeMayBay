@@ -29,6 +29,7 @@ public class PanelHanhKhach_Admin extends BaseAdminPanel<HanhKhach> {
 
     public PanelHanhKhach_Admin() {
         initComponents();
+        jLabel1.setFont(util.UITheme.section());
         this.tableModel = (DefaultTableModel) jTable_dsHanhKhach.getModel();
         this.filteredList = new ArrayList<>();
 
@@ -232,8 +233,6 @@ public class PanelHanhKhach_Admin extends BaseAdminPanel<HanhKhach> {
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(10, 6, 0, 0);
         jPanel2.add(jPanel3, gridBagConstraints);
-
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
         jLabel1.setText("Danh sách hành khách");
         jLabel1.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         gridBagConstraints = new java.awt.GridBagConstraints();

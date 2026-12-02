@@ -31,10 +31,13 @@ public class PanelChuyenBay_Admin extends BaseAdminPanel<ChuyenBay> {
 
     public PanelChuyenBay_Admin() {
         initComponents();
+        jLabel1.setFont(util.UITheme.section());
         this.tableModel = (DefaultTableModel) jTable_dsVeMayBay.getModel();
         this.filteredList = new ArrayList<>();
+        jTable_dsVeMayBay.setDefaultRenderer(Object.class, new PastFlightRenderer());
 
-        jComboBox_tieuChi.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"Tất cả", "Số hiệu CB", "Số hiệu MB", "Điểm đi", "Điểm đến"}));
+        jComboBox_tieuChi.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"Tất cả", "Số hiệu CB", "Số hiệu MB", "Điểm đi", "Điểm đến", "Hãng", "Ngày đi (yyyy-MM-dd HH:mm)", "Ngày đến (yyyy-MM-dd HH:mm)", "Còn ghế theo ngày"}));
+        jComboBox_tieuChi.addActionListener(e -> { currentPage = 1; updateTableAndPagination(); });
 
         jT_timKiem.getDocument().addDocumentListener(new DocumentListener() {
             @Override
@@ -102,16 +105,16 @@ public class PanelChuyenBay_Admin extends BaseAdminPanel<ChuyenBay> {
         jTable_dsVeMayBay = new javax.swing.JTable();
         jPanel1 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
-        jL_soHieuCB = new java.awt.Label();
-        jL_soHieuMB = new java.awt.Label();
-        jL_soGhePT = new java.awt.Label();
-        jL_diemDi = new java.awt.Label();
-        jL_diemDen = new java.awt.Label();
-        jL_soGheTG = new java.awt.Label();
-        jL_thoiGianDi = new java.awt.Label();
-        jL_thoiGianDen = new java.awt.Label();
-        jL_giaPT = new java.awt.Label();
-        jL_giaTG = new java.awt.Label();
+        jL_soHieuCB = new javax.swing.JLabel();
+        jL_soHieuMB = new javax.swing.JLabel();
+        jL_soGhePT = new javax.swing.JLabel();
+        jL_diemDi = new javax.swing.JLabel();
+        jL_diemDen = new javax.swing.JLabel();
+        jL_soGheTG = new javax.swing.JLabel();
+        jL_thoiGianDi = new javax.swing.JLabel();
+        jL_thoiGianDen = new javax.swing.JLabel();
+        jL_giaPT = new javax.swing.JLabel();
+        jL_giaTG = new javax.swing.JLabel();
         jComboBox_soHieuCB = new javax.swing.JComboBox<>();
         jDateChooser_ngayDi = new com.toedter.calendar.JDateChooser();
         jDateChooser_ngayDen = new com.toedter.calendar.JDateChooser();
@@ -215,49 +218,42 @@ public class PanelChuyenBay_Admin extends BaseAdminPanel<ChuyenBay> {
 
         jPanel1.setLayout(new java.awt.GridBagLayout());
 
-        jL_soHieuCB.setAlignment(java.awt.Label.RIGHT);
-        jL_soHieuCB.setPreferredSize(new java.awt.Dimension(20, 22));
+        jL_soHieuCB.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jL_soHieuCB.setText("Số hiệu chuyến bay : ");
 
-        jL_soHieuMB.setAlignment(java.awt.Label.RIGHT);
-        jL_soHieuMB.setMinimumSize(new java.awt.Dimension(34, 20));
-        jL_soHieuMB.setPreferredSize(new java.awt.Dimension(20, 20));
+        jL_soHieuMB.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jL_soHieuMB.setText("Số hiệu máy bay : ");
 
-        jL_soGhePT.setAlignment(java.awt.Label.RIGHT);
-        jL_soGhePT.setPreferredSize(new java.awt.Dimension(20, 20));
+        jL_soGhePT.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jL_soGhePT.setText("Số ghế phổ thông : ");
 
-        jL_diemDi.setAlignment(java.awt.Label.RIGHT);
-        jL_diemDi.setPreferredSize(new java.awt.Dimension(44, 22));
+        jL_diemDi.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jL_diemDi.setText("Điểm đi : ");
 
-        jL_diemDen.setAlignment(java.awt.Label.RIGHT);
-        jL_diemDen.setPreferredSize(new java.awt.Dimension(54, 22));
+        jL_diemDen.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jL_diemDen.setText("Điểm đến : ");
 
-        jL_soGheTG.setAlignment(java.awt.Label.RIGHT);
+        jL_soGheTG.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jL_soGheTG.setText("Số ghế thương gia : ");
 
-        jL_thoiGianDi.setAlignment(java.awt.Label.RIGHT);
-        jL_thoiGianDi.setPreferredSize(new java.awt.Dimension(65, 22));
+        jL_thoiGianDi.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jL_thoiGianDi.setText(" Thời gian đi : ");
 
-        jL_thoiGianDen.setAlignment(java.awt.Label.RIGHT);
+        jL_thoiGianDen.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jL_thoiGianDen.setText("Thời gian đến : ");
 
-        jL_giaPT.setAlignment(java.awt.Label.RIGHT);
+        jL_giaPT.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jL_giaPT.setText("Giá : ");
 
-        jL_giaTG.setAlignment(java.awt.Label.RIGHT);
+        jL_giaTG.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jL_giaTG.setText("Giá : ");
 
         jComboBox_soHieuCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
-        jDateChooser_ngayDi.setDateFormatString("EEEE, dd MMM yyyy");
+        jDateChooser_ngayDi.setDateFormatString("dd/MM/yyyy HH:mm");
         jDateChooser_ngayDi.setPreferredSize(new java.awt.Dimension(88, 30));
 
-        jDateChooser_ngayDen.setDateFormatString("EEEE, dd MMM yyyy");
+        jDateChooser_ngayDen.setDateFormatString("dd/MM/yyyy HH:mm");
 
         jT_soHieuCB.setPreferredSize(new java.awt.Dimension(64, 30));
 
@@ -273,7 +269,7 @@ public class PanelChuyenBay_Admin extends BaseAdminPanel<ChuyenBay> {
                 .addContainerGap()
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addComponent(jL_soGhePT, javax.swing.GroupLayout.PREFERRED_SIZE, 106, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jL_soGhePT, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(0, 0, 0)
                         .addComponent(jT_soGhePT, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(10, 10, 10)
@@ -290,27 +286,27 @@ public class PanelChuyenBay_Admin extends BaseAdminPanel<ChuyenBay> {
                         .addComponent(jT_giaTG, javax.swing.GroupLayout.PREFERRED_SIZE, 134, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(jL_soHieuCB, javax.swing.GroupLayout.PREFERRED_SIZE, 116, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jL_soHieuMB, javax.swing.GroupLayout.PREFERRED_SIZE, 128, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(jL_soHieuCB, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jL_soHieuMB, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(jPanel2Layout.createSequentialGroup()
                                 .addComponent(jComboBox_soHieuCB, javax.swing.GroupLayout.PREFERRED_SIZE, 152, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(0, 0, 0)
-                                .addComponent(jL_diemDen, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jL_diemDen, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(0, 0, 0)
                                 .addComponent(jT_diemDen, javax.swing.GroupLayout.PREFERRED_SIZE, 157, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(2, 2, 2)
-                                .addComponent(jL_thoiGianDen, javax.swing.GroupLayout.PREFERRED_SIZE, 85, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jL_thoiGianDen, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(0, 0, 0)
                                 .addComponent(jDateChooser_ngayDen, javax.swing.GroupLayout.PREFERRED_SIZE, 221, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addGroup(jPanel2Layout.createSequentialGroup()
                                 .addComponent(jT_soHieuCB, javax.swing.GroupLayout.PREFERRED_SIZE, 152, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(0, 0, 0)
-                                .addComponent(jL_diemDi, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jL_diemDi, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(0, 0, 0)
                                 .addComponent(jT_diemDi, javax.swing.GroupLayout.PREFERRED_SIZE, 157, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(2, 2, 2)
-                                .addComponent(jL_thoiGianDi, javax.swing.GroupLayout.PREFERRED_SIZE, 85, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jL_thoiGianDi, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(0, 0, 0)
                                 .addComponent(jDateChooser_ngayDi, javax.swing.GroupLayout.PREFERRED_SIZE, 221, javax.swing.GroupLayout.PREFERRED_SIZE)))))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
@@ -375,8 +371,6 @@ public class PanelChuyenBay_Admin extends BaseAdminPanel<ChuyenBay> {
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(10, 0, 0, 6);
         jPanel1.add(jPanel3, gridBagConstraints);
-
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
         jLabel1.setText("Danh sách chuyến bay");
         jLabel1.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -407,7 +401,7 @@ public class PanelChuyenBay_Admin extends BaseAdminPanel<ChuyenBay> {
         gridBagConstraints.gridx = 2;
         gridBagConstraints.gridy = 2;
         gridBagConstraints.gridwidth = 4;
-        gridBagConstraints.ipadx = -59;
+        gridBagConstraints.ipadx = 0;
         gridBagConstraints.ipady = 13;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(6, 6, 0, 0);
@@ -424,7 +418,6 @@ public class PanelChuyenBay_Admin extends BaseAdminPanel<ChuyenBay> {
 
         jL_thongKeVeConLaiTheoNgay.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jL_thongKeVeConLaiTheoNgay.setText("Thống kê vé còn lại theo ngày : ");
-        jL_thongKeVeConLaiTheoNgay.setPreferredSize(new java.awt.Dimension(175, 16));
         jL_thongKeVeConLaiTheoNgay.setRequestFocusEnabled(false);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -494,7 +487,7 @@ public class PanelChuyenBay_Admin extends BaseAdminPanel<ChuyenBay> {
         if (this.quanLy == null) {
             return;
         }
-        String tuKhoa = jT_timKiem.getText().toLowerCase().trim();
+        String tuKhoa = util.SearchText.normalize(jT_timKiem.getText());
         String tieuChi = (String) jComboBox_tieuChi.getSelectedItem();
         List<ChuyenBay> danhSachGoc = this.quanLy.getDanhSachChuyenBay();
 
@@ -511,11 +504,21 @@ public class PanelChuyenBay_Admin extends BaseAdminPanel<ChuyenBay> {
                     case "Số hiệu MB":
                         return cb.getSoHieuMayBay().toLowerCase().contains(tuKhoa);
                     case "Điểm đi":
-                        return cb.getDiemDi().toLowerCase().contains(tuKhoa);
+                        return util.SearchText.normalize(cb.getDiemDi()).contains(tuKhoa);
                     case "Điểm đến":
-                        return cb.getDiemDen().toLowerCase().contains(tuKhoa);
+                        return util.SearchText.normalize(cb.getDiemDen()).contains(tuKhoa);
+                    case "Hãng":
+                        var mb = quanLy.timMayBay(cb.getSoHieuMayBay());
+                        var h = mb == null ? null : quanLy.timHang(mb.getMaHang());
+                        return h != null && (util.SearchText.normalize(h.getMaHang()+" "+h.getTenHang()+" "+cb.getThoiGianDi().toString().replace('T',' ')).contains(tuKhoa) || util.SearchText.normalize(h.getMaHang()).contains(tuKhoa) || util.SearchText.normalize(h.getTenHang()).contains(tuKhoa));
+                    case "Ngày đi (yyyy-MM-dd HH:mm)":
+                        return cb.getThoiGianDi().toString().replace('T',' ').contains(tuKhoa);
+                    case "Ngày đến (yyyy-MM-dd HH:mm)":
+                        return cb.getThoiGianDen().toString().replace('T',' ').contains(tuKhoa);
+                    case "Còn ghế theo ngày":
+                        return cb.getThoiGianDi().toString().replace('T',' ').contains(tuKhoa) && cb.getSoVeDaBan()<cb.tongSoCho();
                     default:
-                        return cb.getSoHieuChuyenBay().toLowerCase().contains(tuKhoa) || cb.getSoHieuMayBay().toLowerCase().contains(tuKhoa) || cb.getDiemDi().toLowerCase().contains(tuKhoa) || cb.getDiemDen().toLowerCase().contains(tuKhoa);
+                        return cb.getSoHieuChuyenBay().toLowerCase().contains(tuKhoa) || cb.getSoHieuMayBay().toLowerCase().contains(tuKhoa) || util.SearchText.normalize(cb.getDiemDi()).contains(tuKhoa) || util.SearchText.normalize(cb.getDiemDen()).contains(tuKhoa);
                 }
             }).collect(Collectors.toList());
         }
@@ -764,16 +767,16 @@ public class PanelChuyenBay_Admin extends BaseAdminPanel<ChuyenBay> {
     private com.toedter.calendar.JDateChooser jDateChooser_ngayDen;
     private com.toedter.calendar.JDateChooser jDateChooser_ngayDi;
     private com.toedter.calendar.JDateChooser jDateChooser_ngayThongKe;
-    private java.awt.Label jL_diemDen;
-    private java.awt.Label jL_diemDi;
-    private java.awt.Label jL_giaPT;
-    private java.awt.Label jL_giaTG;
-    private java.awt.Label jL_soGhePT;
-    private java.awt.Label jL_soGheTG;
-    private java.awt.Label jL_soHieuCB;
-    private java.awt.Label jL_soHieuMB;
-    private java.awt.Label jL_thoiGianDen;
-    private java.awt.Label jL_thoiGianDi;
+    private javax.swing.JLabel jL_diemDen;
+    private javax.swing.JLabel jL_diemDi;
+    private javax.swing.JLabel jL_giaPT;
+    private javax.swing.JLabel jL_giaTG;
+    private javax.swing.JLabel jL_soGhePT;
+    private javax.swing.JLabel jL_soGheTG;
+    private javax.swing.JLabel jL_soHieuCB;
+    private javax.swing.JLabel jL_soHieuMB;
+    private javax.swing.JLabel jL_thoiGianDen;
+    private javax.swing.JLabel jL_thoiGianDi;
     private javax.swing.JLabel jL_thongKeVeConLaiTheoNgay;
     private javax.swing.JLabel jL_timKiem;
     private javax.swing.JLabel jL_trang;
@@ -802,24 +805,26 @@ public class PanelChuyenBay_Admin extends BaseAdminPanel<ChuyenBay> {
 
             // Lấy component cha (ô cell)
             java.awt.Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+            c.setBackground(isSelected ? table.getSelectionBackground() : table.getBackground());
+            c.setForeground(isSelected ? table.getSelectionForeground() : table.getForeground());
 
             // Tính toán chỉ số thực tế trong danh sách đã lọc
-            int modelRow = (currentPage - 1) * ITEMS_PER_PAGE + row;
+            int modelRow = (currentPage - 1) * ITEMS_PER_PAGE + table.convertRowIndexToModel(row);
 
             // Lấy đối tượng ChuyenBay tương ứng
             if (modelRow < filteredList.size()) {
                 ChuyenBay cb = filteredList.get(modelRow);
 
                 // Kiểm tra nếu chuyến bay đã cất cánh
-                if (cb.getThoiGianDi().isBefore(java.time.LocalDateTime.now())) {
+                if (!cb.getThoiGianDi().isAfter(java.time.LocalDateTime.now())) {
                     // Nếu đã chọn dòng thì nền màu xanh, chữ trắng
                     if (isSelected) {
                         c.setBackground(table.getSelectionBackground());
                         c.setForeground(table.getSelectionForeground());
                     } else {
                         // Nếu không, nền màu đỏ nhạt, chữ xám đậm
-                        c.setBackground(new java.awt.Color(255, 204, 204)); // Màu đỏ nhạt
-                        c.setForeground(new java.awt.Color(102, 102, 102)); // Màu xám
+                        c.setBackground(util.UITheme.isDark() ? new java.awt.Color(82, 45, 45) : new java.awt.Color(255, 230, 230)); // Màu đỏ nhạt
+                        c.setForeground(util.UITheme.isDark() ? new java.awt.Color(255, 220, 220) : new java.awt.Color(102, 55, 55)); // Màu xám
                     }
                 } else {
                     // Nếu là chuyến bay trong tương lai, trả về màu mặc định

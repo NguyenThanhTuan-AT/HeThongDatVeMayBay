@@ -14,6 +14,11 @@ public class VeMayBay {
     private String soHieuChuyenBay;
     private HangVe hangVe;
     private String cccdHanhKhach;
+    private Double giaDaMua;
+    private String cccdNguoiDat; // null in old JSON means the passenger booked the ticket
+    public String getCccdNguoiDat() { return cccdNguoiDat == null ? cccdHanhKhach : cccdNguoiDat; }
+    public void setCccdNguoiDat(String value) { cccdNguoiDat = value; }
+
 
     public VeMayBay() {
     }
@@ -55,6 +60,12 @@ public class VeMayBay {
 
     public void setCccdHanhKhach(String cccdHanhKhach) {
         this.cccdHanhKhach = cccdHanhKhach;
+    }
+
+    public Double getGiaDaMua() { return giaDaMua; }
+    public void setGiaDaMua(double gia) {
+        if (!Double.isFinite(gia) || gia < 0) throw new IllegalArgumentException("Giá vé không hợp lệ.");
+        giaDaMua = gia;
     }
 
     public boolean laThuongGia() {

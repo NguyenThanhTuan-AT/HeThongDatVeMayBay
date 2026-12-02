@@ -29,6 +29,7 @@ public class PanelTaiKhoan_Admin extends BaseAdminPanel<TaiKhoan> {
 
     public PanelTaiKhoan_Admin() {
         initComponents();
+        jLabel1.setFont(util.UITheme.section());
         this.tableModel = (DefaultTableModel) jTable_dsTaiKhoan.getModel();
         this.filteredList = new ArrayList<>();
 
@@ -305,8 +306,6 @@ public class PanelTaiKhoan_Admin extends BaseAdminPanel<TaiKhoan> {
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(10, 6, 0, 0);
         jPanel2.add(jPanel3, gridBagConstraints);
-
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
         jLabel1.setText("Danh sách tài khoản");
         jLabel1.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -335,7 +334,7 @@ public class PanelTaiKhoan_Admin extends BaseAdminPanel<TaiKhoan> {
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 4;
         gridBagConstraints.gridwidth = 4;
-        gridBagConstraints.ipadx = -13;
+        gridBagConstraints.ipadx = 0;
         gridBagConstraints.ipady = 13;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(6, 0, 0, 0);
@@ -387,9 +386,17 @@ public class PanelTaiKhoan_Admin extends BaseAdminPanel<TaiKhoan> {
         String tenDangNhap = jT_dangNhap.getText();
         String matKhau = new String(jPasswordField_matKhau.getPassword());
         TaiKhoan.LoaiTaiKhoan loai = TaiKhoan.LoaiTaiKhoan.valueOf((String) getjComboBox1().getSelectedItem());
-        if (tenDangNhap.isEmpty() || matKhau.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Vui lòng điền đầy đủ thông tin.", "Lỗi", JOptionPane.ERROR_MESSAGE);
+        if (tenDangNhap.isBlank() || matKhau.length() < 8) {
+            JOptionPane.showMessageDialog(this, "Nhập tên đăng nhập và mật khẩu mới (ít nhất 8 ký tự).", "Lỗi", JOptionPane.ERROR_MESSAGE);
             return null;
+        }
+        TaiKhoan existing = quanLy.timTaiKhoan(tenDangNhap);
+        if (loai == TaiKhoan.LoaiTaiKhoan.USER && (existing == null || existing.getCccd() == null)) {
+            String name = JOptionPane.showInputDialog(this, "Họ tên hành khách:");
+            if (name == null) return null;
+            String cccd = JOptionPane.showInputDialog(this, "CCCD (12 chữ số):");
+            if (cccd == null) return null;
+            return new TaiKhoan(tenDangNhap, matKhau, loai, name.trim(), cccd.trim());
         }
         return new TaiKhoan(tenDangNhap, matKhau, loai);
     }
@@ -461,7 +468,7 @@ public class PanelTaiKhoan_Admin extends BaseAdminPanel<TaiKhoan> {
         // Hiển thị
         tableModel.setRowCount(0);
         for (TaiKhoan tk : pagedList) {
-            tableModel.addRow(new Object[]{tk.getTenDangNhap(), tk.getMatKhau(), tk.getLoaiTaiKhoan()});
+            tableModel.addRow(new Object[]{tk.getTenDangNhap(), "Không hiển thị", tk.getLoaiTaiKhoan()});
         }
 
         jL_trang.setText("Trang " + currentPage + " / " + totalPages);
@@ -478,7 +485,8 @@ public class PanelTaiKhoan_Admin extends BaseAdminPanel<TaiKhoan> {
             TaiKhoan tk = filteredList.get(actualIndex);
 
             getjT_dangNhap().setText(tk.getTenDangNhap());
-            getjPasswordField_matKhau().setText(tk.getMatKhau());
+            getjPasswordField_matKhau().setText("");
+            getjPasswordField_matKhau().setToolTipText("Nhập mật khẩu mới để cập nhật tài khoản");
 
             String loaiTK = tk.getLoaiTaiKhoan().toString();
             for (int i = 0; i < getjComboBox1().getItemCount(); i++) {

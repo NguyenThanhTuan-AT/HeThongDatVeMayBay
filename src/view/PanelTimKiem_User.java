@@ -15,8 +15,25 @@ import util.AutoComplete;
 
 public class PanelTimKiem_User extends javax.swing.JPanel {
 
+    private final javax.swing.JComboBox<String> airline = new javax.swing.JComboBox<>();
+    private final JTextField minFare = new JTextField(8), maxFare = new JTextField(8);
+    public String airlineFilter() { String v = (String) airline.getSelectedItem(); return v == null || v.equals("Tất cả") ? "" : v.split(" - ",2)[0]; }
+    public double minPrice() { return minFare.getText().isBlank() ? 0 : Double.parseDouble(minFare.getText().trim()); }
+    public double maxPrice() { return maxFare.getText().isBlank() ? Double.POSITIVE_INFINITY : Double.parseDouble(maxFare.getText().trim()); }
+
     public PanelTimKiem_User(QuanLyChung quanLy) {
         initComponents();
+        jLabel3.setFont(util.UITheme.title());
+        jSpinner_soVe.setModel(new javax.swing.SpinnerNumberModel(1, 1, 9, 1));
+        airline.addItem("Tất cả");
+        for (var h : quanLy.getDanhSachHang()) airline.addItem(h.getMaHang()+" - "+h.getTenHang());
+        javax.swing.JPanel filters = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 8, 6));
+        filters.add(new javax.swing.JLabel("Hãng")); filters.add(airline);
+        filters.add(new javax.swing.JLabel("Giá từ (VNĐ)")); filters.add(minFare);
+        filters.add(new javax.swing.JLabel("đến")); filters.add(maxFare);
+        javax.swing.JPanel top = new javax.swing.JPanel(new java.awt.BorderLayout());
+        remove(jLabel3); top.add(jLabel3, java.awt.BorderLayout.NORTH); top.add(filters, java.awt.BorderLayout.SOUTH);
+        add(top, java.awt.BorderLayout.PAGE_START);
         List<String> danhSachDiaDiem = quanLy.getDanhSachDiaDiem();
 
         // Kích hoạt auto-complete cho ô "Điểm đi"
@@ -47,8 +64,6 @@ public class PanelTimKiem_User extends javax.swing.JPanel {
         jB_timKiem = new javax.swing.JButton();
 
         setLayout(new java.awt.BorderLayout());
-
-        jLabel3.setFont(new java.awt.Font("Tahoma", 0, 18)); // NOI18N
         jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel3.setText("Tìm kiếm chuyến bay");
         add(jLabel3, java.awt.BorderLayout.PAGE_START);
@@ -57,7 +72,6 @@ public class PanelTimKiem_User extends javax.swing.JPanel {
 
         jL_diemDi.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jL_diemDi.setText("Điểm đi : ");
-        jL_diemDi.setPreferredSize(new java.awt.Dimension(41, 30));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
@@ -79,7 +93,6 @@ public class PanelTimKiem_User extends javax.swing.JPanel {
 
         jL_diemDen.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jL_diemDen.setText("Điểm đến : ");
-        jL_diemDen.setPreferredSize(new java.awt.Dimension(60, 30));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 3;
         gridBagConstraints.gridy = 0;
@@ -134,7 +147,7 @@ public class PanelTimKiem_User extends javax.swing.JPanel {
         gridBagConstraints.insets = new java.awt.Insets(10, 100, 40, 0);
         jPanel4.add(jL_soGhe, gridBagConstraints);
 
-        jSpinner_soVe.setModel(new javax.swing.SpinnerNumberModel(1, 1, null, 1));
+        jSpinner_soVe.setModel(new javax.swing.SpinnerNumberModel(1, 1, 9, 1));
         jSpinner_soVe.setPreferredSize(new java.awt.Dimension(64, 35));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 3;
@@ -158,7 +171,7 @@ public class PanelTimKiem_User extends javax.swing.JPanel {
         gridBagConstraints.insets = new java.awt.Insets(6, 15, 0, 0);
         jPanel4.add(jLabel1, gridBagConstraints);
 
-        jSpinner_gioDi.setModel(new javax.swing.SpinnerNumberModel(8, 0, 23, 1));
+        jSpinner_gioDi.setModel(new javax.swing.SpinnerNumberModel(0, 0, 23, 1));
         jSpinner_gioDi.setPreferredSize(new java.awt.Dimension(140, 30));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 6;
@@ -215,7 +228,7 @@ public class PanelTimKiem_User extends javax.swing.JPanel {
         getjT_diemDi().setText("");
         getjT_diemDen().setText("");
         getjDateChooser1().setDate(null);
-        getjSpinner_soVe().setValue(0);
+        getjSpinner_soVe().setValue(1);
     }
 
     public JTextField getjT_diemDi() {

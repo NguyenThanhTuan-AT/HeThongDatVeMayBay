@@ -104,7 +104,6 @@ public class DashboardThongKeVeFrame extends javax.swing.JFrame {
 
         jL_chonNgayThongKe.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jL_chonNgayThongKe.setText("Chọn ngày thống kê : ");
-        jL_chonNgayThongKe.setPreferredSize(new java.awt.Dimension(114, 30));
         topPanel.add(jL_chonNgayThongKe);
 
         jDateChooser_ngayChon.setDateFormatString("d MMM yyyy");
@@ -164,15 +163,12 @@ public class DashboardThongKeVeFrame extends javax.swing.JFrame {
         getContentPane().add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
         jL_tongSoChuyenBay.setText("Tổng số chuyến bay: ");
-        jL_tongSoChuyenBay.setPreferredSize(new java.awt.Dimension(150, 30));
         bottomPanel.add(jL_tongSoChuyenBay);
 
         jL_tongVeDaBan.setText("Tổng vé đã bán: ");
-        jL_tongVeDaBan.setPreferredSize(new java.awt.Dimension(130, 30));
         bottomPanel.add(jL_tongVeDaBan);
 
         jL_tongTyLeLapDay.setText("Tỷ lệ trung bình: ");
-        jL_tongTyLeLapDay.setPreferredSize(new java.awt.Dimension(130, 30));
         bottomPanel.add(jL_tongTyLeLapDay);
 
         getContentPane().add(bottomPanel, java.awt.BorderLayout.PAGE_END);

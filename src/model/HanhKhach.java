@@ -8,7 +8,7 @@ public class HanhKhach {
 
     private String cccd;
     private String hoTen;
-    private List<String> danhSachMaVe; // Danh sách các mã vé mà hành khách này đã mua
+    private transient List<String> danhSachMaVe; // Danh sách các mã vé mà hành khách này đã mua
 
     public HanhKhach() {
         this.danhSachMaVe = new ArrayList<>();
@@ -38,7 +38,7 @@ public class HanhKhach {
     }
 
     public List<String> getDanhSachMaVe() {
-        return danhSachMaVe;
+        return danhSachMaVe == null ? List.of() : List.copyOf(danhSachMaVe);
     }
 
     public void setDanhSachMaVe(List<String> danhSachMaVe) {

@@ -7,6 +7,7 @@ public class PanelHeader_Admin extends javax.swing.JPanel {
 
     public PanelHeader_Admin() {
         initComponents();
+        jLabel2.setFont(util.UITheme.title());
     }
 
     @SuppressWarnings("unchecked")
@@ -32,8 +33,6 @@ public class PanelHeader_Admin extends javax.swing.JPanel {
         setLayout(new java.awt.GridBagLayout());
 
         jPanel_Header.setLayout(new java.awt.GridBagLayout());
-
-        jLabel2.setFont(new java.awt.Font("Tahoma", 0, 18)); // NOI18N
         jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel2.setText("Hệ thống đặt vé máy bay");
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -75,11 +74,6 @@ public class PanelHeader_Admin extends javax.swing.JPanel {
         jPanel_chucNang.add(jB_qlHang);
 
         jB_qlMayBay.setText("Máy bay");
-        jB_qlMayBay.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jB_qlMayBayActionPerformed(evt);
-            }
-        });
         jPanel_chucNang.add(jB_qlMayBay);
 
         jB_qlChuyenBay.setText("Chuyến bay");
@@ -139,10 +133,6 @@ public class PanelHeader_Admin extends javax.swing.JPanel {
     private void jB_dangXuatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jB_dangXuatActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jB_dangXuatActionPerformed
-
-    private void jB_qlMayBayActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jB_qlMayBayActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jB_qlMayBayActionPerformed
 
     private void jB_thongKeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jB_thongKeActionPerformed
         // TODO add your handling code here:

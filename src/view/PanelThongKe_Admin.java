@@ -16,6 +16,7 @@ public class PanelThongKe_Admin extends javax.swing.JPanel {
 
     public PanelThongKe_Admin() {
         initComponents();
+        jLabel1.setFont(util.UITheme.section());
     }
 
     @SuppressWarnings("unchecked")
@@ -38,7 +39,7 @@ public class PanelThongKe_Admin extends javax.swing.JPanel {
         jLabel1 = new javax.swing.JLabel();
         jB_xuatExcel = new javax.swing.JButton();
 
-        setPreferredSize(new java.awt.Dimension(500, 700));
+        setMinimumSize(new java.awt.Dimension(400, 300));
         setLayout(new java.awt.BorderLayout());
 
         jTable1.setModel(new javax.swing.table.DefaultTableModel(
@@ -190,7 +191,7 @@ public class PanelThongKe_Admin extends javax.swing.JPanel {
         jPanel2.add(jB_thongKe, gridBagConstraints);
 
         jL_tongDoanTh.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jL_tongDoanTh.setText("Tổng doanh thu của tháng : ");
+        jL_tongDoanTh.setText("Tổng doanh thu: ");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
@@ -213,8 +214,6 @@ public class PanelThongKe_Admin extends javax.swing.JPanel {
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(6, 0, 0, 0);
         jPanel2.add(jT_tongDoanhThu, gridBagConstraints);
-
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jLabel1.setText("Kết quả thống kê doanh thu");
         jLabel1.setVerticalAlignment(javax.swing.SwingConstants.TOP);
@@ -242,6 +241,7 @@ public class PanelThongKe_Admin extends javax.swing.JPanel {
 // Phương thức nạp dữ liệu cho các JComboBox
     public void loadComboBoxes(QuanLyChung quanLy) {
         getjComboBox_thang().removeAllItems();
+        getjComboBox_thang().addItem("Cả năm");
         for (int i = 1; i <= 12; i++) {
             getjComboBox_thang().addItem(String.valueOf(i));
         }
@@ -252,6 +252,8 @@ public class PanelThongKe_Admin extends javax.swing.JPanel {
             getjComboBox_nam().addItem(String.valueOf(i));
         }
 
+        getjComboBox_nam().setEditable(true);
+        getjComboBox_nam().setSelectedItem(String.valueOf(currentYear));
         getjComboBox_hang().removeAllItems();
         getjComboBox_hang().addItem("Tất cả các hãng");
         for (HangHangKhong hhk : quanLy.getDanhSachHang()) {
@@ -262,7 +264,8 @@ public class PanelThongKe_Admin extends javax.swing.JPanel {
     // Phương thức thực hiện thống kê doanh thu
     public void thongKeDoanhThu(QuanLyChung quanLy) {
         try {
-            int thang = Integer.parseInt(getjComboBox_thang().getSelectedItem().toString());
+            boolean yearly = "Cả năm".equals(getjComboBox_thang().getSelectedItem());
+            int thang = yearly ? 0 : Integer.parseInt(getjComboBox_thang().getSelectedItem().toString());
             int nam = Integer.parseInt(getjComboBox_nam().getSelectedItem().toString());
             String selectedHang = getjComboBox_hang().getSelectedItem().toString();
             DefaultTableModel model = (DefaultTableModel) getjTable().getModel();
@@ -270,13 +273,20 @@ public class PanelThongKe_Admin extends javax.swing.JPanel {
 
             double tongDoanhThu = 0;
 
-            if (selectedHang.equals("Tất cả các hãng")) {
+            if (yearly) {
+                model.setColumnIdentifiers(new String[]{"Hãng", "Doanh thu năm"});
+                for (var entry : quanLy.thongKeDoanhThuTheoNam(nam).entrySet()) {
+                    if (!selectedHang.equals("Tất cả các hãng") && !entry.getKey().equals(selectedHang.split(" - ")[0])) continue;
+                    model.addRow(new Object[]{entry.getKey(), entry.getValue()});
+                    tongDoanhThu += entry.getValue();
+                }
+            } else if (selectedHang.equals("Tất cả các hãng")) {
                 // --- LOGIC CŨ: HIỂN THỊ TỔNG KẾT THEO HÃNG ---
                 model.setColumnIdentifiers(new String[]{"Hãng", "Doanh thu"}); // Đặt lại tên cột
 
                 Map<String, Double> doanhThuMoiHang = quanLy.thongKeDoanhThuTheoTungHang(thang, nam);
                 for (Map.Entry<String, Double> entry : doanhThuMoiHang.entrySet()) {
-                    model.addRow(new Object[]{entry.getKey(), String.format("%,.0f VNĐ", entry.getValue())});
+                    model.addRow(new Object[]{entry.getKey(), entry.getValue()});
                     tongDoanhThu += entry.getValue();
                 }
 
@@ -290,11 +300,14 @@ public class PanelThongKe_Admin extends javax.swing.JPanel {
                 DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
                 for (Map.Entry<LocalDate, Double> entry : doanhThuTheoNgay.entrySet()) {
-                    model.addRow(new Object[]{entry.getKey().format(dateFormatter), String.format("%,.0f VNĐ", entry.getValue())});
+                    model.addRow(new Object[]{entry.getKey().format(dateFormatter), entry.getValue()});
                     tongDoanhThu += entry.getValue();
                 }
             }
 
+            getjTable().getColumnModel().getColumn(1).setCellRenderer(new javax.swing.table.DefaultTableCellRenderer() {
+                @Override protected void setValue(Object value) { setHorizontalAlignment(javax.swing.SwingConstants.RIGHT); setText(value instanceof Number n ? String.format("%,.0f VNĐ", n.doubleValue()) : ""); }
+            });
             // Cập nhật tổng doanh thu
             getjT_tongDoanhThu().setText(String.format("%,.0f VNĐ", tongDoanhThu));
 

@@ -21,10 +21,12 @@ public class PanelHangHangKhong_Admin extends BaseAdminPanel<HangHangKhong> {
 
     public PanelHangHangKhong_Admin() {
         initComponents();
+        jLabel1.setFont(util.UITheme.section());
         this.tableModel = (DefaultTableModel) jTable_dsHangHangKhong.getModel();
 
         sorter = new TableRowSorter<>(tableModel);
         jTable_dsHangHangKhong.setRowSorter(sorter);
+        jComboBox_tieuChi.addActionListener(e -> filterTable());
 
         jT_timKiem.getDocument().addDocumentListener(new DocumentListener() {
             @Override
@@ -149,9 +151,7 @@ public class PanelHangHangKhong_Admin extends BaseAdminPanel<HangHangKhong> {
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(12, 1, 0, 0);
         jPanel2.add(jPanel3, gridBagConstraints);
-
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
-        jLabel1.setText("Danh sách hãnh hàng không");
+        jLabel1.setText("Danh sách hãng hàng không");
         jLabel1.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -325,11 +325,13 @@ public class PanelHangHangKhong_Admin extends BaseAdminPanel<HangHangKhong> {
                 columnIndex = 1;
             }
 
-            if (columnIndex == -1) {
-                sorter.setRowFilter(RowFilter.regexFilter("(?i)" + text));
-            } else {
-                sorter.setRowFilter(RowFilter.regexFilter("(?i)" + text, columnIndex));
-            }
+            final int col = columnIndex; final String query = util.SearchText.normalize(text);
+            sorter.setRowFilter(new RowFilter<DefaultTableModel, Integer>() {
+                @Override public boolean include(Entry<? extends DefaultTableModel, ? extends Integer> entry) {
+                    for(int i=0;i<entry.getValueCount();i++) if ((col==-1 || col==i) && util.SearchText.normalize(entry.getStringValue(i)).contains(query)) return true;
+                    return false;
+                }
+            });
         }
     }
 

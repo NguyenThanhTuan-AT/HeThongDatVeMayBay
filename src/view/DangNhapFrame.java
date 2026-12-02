@@ -10,6 +10,7 @@ public class DangNhapFrame extends javax.swing.JFrame {
 
     public DangNhapFrame() {
         initComponents();
+        jLabel4.setFont(util.UITheme.title());
 
         this.quanLy = new QuanLyChung(); // Khởi tạo đối tượng quản lý
 
@@ -65,7 +66,7 @@ public class DangNhapFrame extends javax.swing.JFrame {
         jLabel3 = new javax.swing.JLabel();
         jB_dangKy = new javax.swing.JButton();
         jLabel4 = new javax.swing.JLabel();
-        jL_thongbaoLoi = new java.awt.Label();
+        jL_thongbaoLoi = new javax.swing.JLabel();
 
         jTextArea1.setColumns(20);
         jTextArea1.setRows(5);
@@ -111,8 +112,6 @@ public class DangNhapFrame extends javax.swing.JFrame {
         jLabel3.setText("Chưa có tài khoản ?");
 
         jB_dangKy.setText("Đăng ký");
-
-        jLabel4.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
         jLabel4.setText("Đăng nhập");
 
         jL_thongbaoLoi.setForeground(new java.awt.Color(255, 51, 0));
@@ -152,7 +151,7 @@ public class DangNhapFrame extends javax.swing.JFrame {
                         .addComponent(jLabel4))
                     .addGroup(layout.createSequentialGroup()
                         .addGap(130, 130, 130)
-                        .addComponent(jL_thongbaoLoi, javax.swing.GroupLayout.PREFERRED_SIZE, 253, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(jL_thongbaoLoi, javax.swing.GroupLayout.PREFERRED_SIZE, 315, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(25, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -233,7 +232,7 @@ public class DangNhapFrame extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jB_dangKy;
     private javax.swing.JButton jB_dangNhap;
-    private java.awt.Label jL_thongbaoLoi;
+    private javax.swing.JLabel jL_thongbaoLoi;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;

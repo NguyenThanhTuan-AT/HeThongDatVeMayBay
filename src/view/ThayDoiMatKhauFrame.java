@@ -13,6 +13,12 @@ public class ThayDoiMatKhauFrame extends javax.swing.JFrame {
         this.quanLy = quanLy;
         this.taiKhoanHienTai = taiKhoan;
         initComponents();
+        jLabel1.setFont(util.UITheme.title());
+        jL_mkHienTai.setFont(util.UITheme.caption());
+        jL_mkMoi.setFont(util.UITheme.caption());
+        jL_XacThucMK.setFont(util.UITheme.caption());
+        jB_Luu.setFont(util.UITheme.caption());
+        jB_Huy.setFont(util.UITheme.caption());
         setTitle("Đổi mật khẩu");
 
         // Điền sẵn tên đăng nhập và không cho sửa
@@ -81,15 +87,9 @@ public class ThayDoiMatKhauFrame extends javax.swing.JFrame {
                 formMouseClicked(evt);
             }
         });
-
-        jLabel1.setFont(new java.awt.Font("Tahoma", 0, 18)); // NOI18N
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel1.setText("Đổi Mật Khẩu");
-
-        jL_mkHienTai.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jL_mkHienTai.setText("Mật khẩu hiện tại");
-
-        jL_mkMoi.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jL_mkMoi.setText("Mật khẩu mới");
 
         jPasswordField_mkMoi.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -97,8 +97,6 @@ public class ThayDoiMatKhauFrame extends javax.swing.JFrame {
                 jPasswordField_mkMoiMouseClicked(evt);
             }
         });
-
-        jL_XacThucMK.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jL_XacThucMK.setText("Xác thực mật khẩu");
 
         jPasswordField_XacThucMK.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -106,16 +104,12 @@ public class ThayDoiMatKhauFrame extends javax.swing.JFrame {
                 jPasswordField_XacThucMKMouseClicked(evt);
             }
         });
-
-        jB_Luu.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jB_Luu.setText("Lưu");
         jB_Luu.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 jB_LuuMouseClicked(evt);
             }
         });
-
-        jB_Huy.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jB_Huy.setText("Hủy");
         jB_Huy.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -208,12 +202,12 @@ public class ThayDoiMatKhauFrame extends javax.swing.JFrame {
         String matKhauMoi = new String(jPasswordField_mkMoi.getPassword());
         String xacThucMatKhau = new String(jPasswordField_XacThucMK.getPassword());
 
-        if (!matKhauHienTai.equals(taiKhoanHienTai.getMatKhau())) {
+        if (!taiKhoanHienTai.kiemTraMatKhau(matKhauHienTai)) {
             JOptionPane.showMessageDialog(this, "Mật khẩu hiện tại không đúng.", "Lỗi", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        if (matKhauMoi.length() < 6) {
-            JOptionPane.showMessageDialog(this, "Mật khẩu mới phải có ít nhất 6 ký tự.", "Lỗi", JOptionPane.ERROR_MESSAGE);
+        if (matKhauMoi.length() < 8) {
+            JOptionPane.showMessageDialog(this, "Mật khẩu mới phải có ít nhất 8 ký tự.", "Lỗi", JOptionPane.ERROR_MESSAGE);
             return;
         }
         if (!matKhauMoi.equals(xacThucMatKhau)) {

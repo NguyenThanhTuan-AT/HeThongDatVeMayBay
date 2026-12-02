@@ -8,15 +8,15 @@ public class HangHangKhong {
 
     private String maHang;
     private String tenHang;
-    private List<String> danhSachMayBay;
-    private List<ChuyenBay> danhSachChuyenBay = new ArrayList<>();
+    private transient List<String> danhSachMayBay;
+    private transient List<ChuyenBay> danhSachChuyenBay = new ArrayList<>();
 
     public void themChuyenBay(ChuyenBay cb) {
-        danhSachChuyenBay.add(cb);
+        if (!danhSachChuyenBay.contains(cb)) danhSachChuyenBay.add(cb);
     }
 
     public List<ChuyenBay> getDanhSachChuyenBay() {
-        return danhSachChuyenBay;
+        return List.copyOf(danhSachChuyenBay);
     }
 
     public HangHangKhong() {
@@ -46,12 +46,14 @@ public class HangHangKhong {
     }
 
     public List<String> getDanhSachMayBay() {
-        return danhSachMayBay;
+        return List.copyOf(danhSachMayBay);
     }
 
     public void themMayBay(MayBay mb) {
-        danhSachMayBay.add(mb.getSoHieuMayBay());
+        if (!danhSachMayBay.contains(mb.getSoHieuMayBay())) danhSachMayBay.add(mb.getSoHieuMayBay());
     }
+
+    void resetLinks() { danhSachMayBay = new ArrayList<>(); danhSachChuyenBay = new ArrayList<>(); }
 
     public void capNhatThongTin(HangHangKhong moi) {
         this.tenHang = moi.getTenHang();
