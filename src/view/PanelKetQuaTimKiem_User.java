@@ -9,8 +9,17 @@ public class PanelKetQuaTimKiem_User extends javax.swing.JPanel {
 
     public PanelKetQuaTimKiem_User() {
         initComponents();
+        jLabel2.setFont(util.UITheme.title());
+        jL_diaDiem.setFont(util.UITheme.section());
+        jL_thoiGian.setFont(util.UITheme.body());
+        jL_cacChuyenBay.setFont(util.UITheme.section());
 
         jTable_KetQua.setAutoCreateRowSorter(true);
+        var money = new javax.swing.table.DefaultTableCellRenderer() {
+            @Override protected void setValue(Object value) { setHorizontalAlignment(javax.swing.SwingConstants.RIGHT); setText(value instanceof Number n ? String.format("%,.0f VNĐ", n.doubleValue()) : ""); }
+        };
+        jTable_KetQua.getColumnModel().getColumn(5).setCellRenderer(money);
+        jTable_KetQua.getColumnModel().getColumn(6).setCellRenderer(money);
     }
 
     @SuppressWarnings("unchecked")
@@ -70,7 +79,7 @@ public class PanelKetQuaTimKiem_User extends javax.swing.JPanel {
             }
         ) {
             Class[] types = new Class [] {
-                java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Integer.class, java.lang.Object.class, java.lang.Object.class
+                java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Integer.class, java.lang.Double.class, java.lang.Double.class
             };
             boolean[] canEdit = new boolean [] {
                 false, false, false, false, false, false, false
@@ -113,8 +122,6 @@ public class PanelKetQuaTimKiem_User extends javax.swing.JPanel {
         add(jPanel3, java.awt.BorderLayout.PAGE_END);
 
         jPanel2.setLayout(new java.awt.GridBagLayout());
-
-        jLabel2.setFont(new java.awt.Font("Tahoma", 0, 18)); // NOI18N
         jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel2.setText("Kết quả tìm kiếm");
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -134,11 +141,7 @@ public class PanelKetQuaTimKiem_User extends javax.swing.JPanel {
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(0, 22, 0, 0);
         jPanel2.add(jB_quayLai, gridBagConstraints);
-
-        jL_diaDiem.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jL_diaDiem.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-
-        jL_thoiGian.setFont(new java.awt.Font("Consolas", 0, 13)); // NOI18N
         jL_thoiGian.setText("Ngày: ");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
@@ -167,8 +170,6 @@ public class PanelKetQuaTimKiem_User extends javax.swing.JPanel {
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(0, 6, 0, 0);
         jPanel2.add(jPanel1, gridBagConstraints);
-
-        jL_cacChuyenBay.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
         jL_cacChuyenBay.setText("Các chuyến bay");
         jL_cacChuyenBay.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         gridBagConstraints = new java.awt.GridBagConstraints();

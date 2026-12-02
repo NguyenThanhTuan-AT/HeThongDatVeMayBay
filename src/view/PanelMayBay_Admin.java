@@ -30,6 +30,7 @@ public class PanelMayBay_Admin extends BaseAdminPanel<MayBay> {
 
     public PanelMayBay_Admin() {
         initComponents();
+        jLabel1.setFont(util.UITheme.section());
 
         this.tableModel = (DefaultTableModel) jTable_dsMayBay.getModel();
         this.filteredList = new ArrayList<>();
@@ -261,8 +262,6 @@ public class PanelMayBay_Admin extends BaseAdminPanel<MayBay> {
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(10, 0, 0, 0);
         jPanel2.add(jPanel3, gridBagConstraints);
-
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
         jLabel1.setText("Danh sách máy bay");
         jLabel1.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -291,7 +290,7 @@ public class PanelMayBay_Admin extends BaseAdminPanel<MayBay> {
         gridBagConstraints.gridx = 2;
         gridBagConstraints.gridy = 3;
         gridBagConstraints.gridwidth = 4;
-        gridBagConstraints.ipadx = -21;
+        gridBagConstraints.ipadx = 0;
         gridBagConstraints.ipady = 13;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(5, 0, 0, 0);

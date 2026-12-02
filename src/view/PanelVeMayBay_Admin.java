@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import javax.swing.JButton;
+import javax.swing.JOptionPane;
 import javax.swing.JComboBox;
 import javax.swing.JTable;
 import javax.swing.JTextField;
@@ -28,8 +29,10 @@ public class PanelVeMayBay_Admin extends BaseAdminPanel<VeMayBay> {
 
     public PanelVeMayBay_Admin() {
         initComponents();
+        jLabel1.setFont(util.UITheme.section());
         this.tableModel = (DefaultTableModel) jTable_dsVeMayBay.getModel();
         this.filteredList = new ArrayList<>();
+        clearFields();
 
         jComboBox_tieuChi.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"Tất cả", "Mã vé", "Số hiệu CB", "CCCD Hành khách"}));
 
@@ -124,63 +127,63 @@ public class PanelVeMayBay_Admin extends BaseAdminPanel<VeMayBay> {
 
         jTable_dsVeMayBay.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
             },
             new String [] {
-                "Mã vé", "Số hiệu chuyến bay", "Hạng vé", "Giá vé"
+                "Mã vé", "Số hiệu chuyến bay", "Hạng vé", "Giá vé", "CCCD", "Tên hành khách"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false
+                false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -215,7 +218,7 @@ public class PanelVeMayBay_Admin extends BaseAdminPanel<VeMayBay> {
         gridBagConstraints.insets = new java.awt.Insets(5, 128, 0, 0);
         jPanel2.add(jL_hangVe, gridBagConstraints);
 
-        jComboBox_hangVe.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Phổ thông", "Thương gia", " " }));
+        jComboBox_hangVe.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Phổ thông", "Thương gia" }));
         jComboBox_hangVe.setPreferredSize(new java.awt.Dimension(100, 22));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 2;
@@ -297,8 +300,6 @@ public class PanelVeMayBay_Admin extends BaseAdminPanel<VeMayBay> {
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(9, 0, 0, 0);
         jPanel2.add(jPanel3, gridBagConstraints);
-
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
         jLabel1.setText("Danh sách vé máy bay");
         jLabel1.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -338,7 +339,7 @@ public class PanelVeMayBay_Admin extends BaseAdminPanel<VeMayBay> {
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 5;
         gridBagConstraints.gridwidth = 4;
-        gridBagConstraints.ipadx = -36;
+        gridBagConstraints.ipadx = 0;
         gridBagConstraints.ipady = 13;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
         gridBagConstraints.insets = new java.awt.Insets(6, 0, 0, 0);
@@ -429,7 +430,7 @@ public class PanelVeMayBay_Admin extends BaseAdminPanel<VeMayBay> {
         for (VeMayBay ve : pagedList) {
             ChuyenBay cb = quanLy.timChuyenBay(ve.getSoHieuChuyenBay());
             HanhKhach hk = quanLy.timHanhKhach(ve.getCccdHanhKhach());
-            double giaVe = (cb != null) ? (ve.getHangVe() == VeMayBay.HangVe.THUONG_GIA ? cb.getGiaThuongGia() : cb.getGiaPhoThong()) : 0;
+            double giaVe = quanLy.giaVe(ve);
             tableModel.addRow(new Object[]{
                 ve.getMaVe(),
                 ve.getSoHieuChuyenBay(),
@@ -476,9 +477,7 @@ public class PanelVeMayBay_Admin extends BaseAdminPanel<VeMayBay> {
             // 3. Tra cứu và điền giá vé tương ứng
             ChuyenBay cb = quanLy.timChuyenBay(ve.getSoHieuChuyenBay());
             if (cb != null) {
-                double giaVe = (ve.getHangVe() == VeMayBay.HangVe.THUONG_GIA)
-                        ? cb.getGiaThuongGia()
-                        : cb.getGiaPhoThong();
+                double giaVe = quanLy.giaVe(ve);
                 jT_giaVe.setText(String.valueOf(giaVe));
             } else {
                 jT_giaVe.setText("0"); // Hoặc "Không tìm thấy"
@@ -515,11 +514,21 @@ public class PanelVeMayBay_Admin extends BaseAdminPanel<VeMayBay> {
 
     @Override
     public VeMayBay getDataFromFields() {
-        return null;
+        VeMayBay old = quanLy.timVe(jT_maVe.getText().trim());
+        if (old == null) return null;
+        String flight = (String) jComboBox_soHieuCB.getSelectedItem();
+        VeMayBay.HangVe cabin = "Phổ thông".equals(jComboBox_hangVe.getSelectedItem()) ? VeMayBay.HangVe.PHO_THONG : VeMayBay.HangVe.THUONG_GIA;
+        VeMayBay updated = new VeMayBay(old.getMaVe(), flight, cabin, old.getCccdHanhKhach());
+        try { updated.setGiaDaMua(Double.parseDouble(jT_giaVe.getText().trim())); }
+        catch (IllegalArgumentException ex) { JOptionPane.showMessageDialog(this, "Giá vé phải là số hữu hạn, không âm.", "Lỗi giá vé", JOptionPane.ERROR_MESSAGE); return null; }
+        return updated;
     }
 
     @Override
     public void clearFields() {
+        jT_maVe.setText(""); jT_maVe.setEnabled(true); jT_giaVe.setText("");
+        jB_them.setEnabled(true); jB_sua.setEnabled(false); jB_xoa.setEnabled(false);
+        jTable_dsVeMayBay.clearSelection();
     }
 
     public void setQuanLy(QuanLyChung quanLy) {

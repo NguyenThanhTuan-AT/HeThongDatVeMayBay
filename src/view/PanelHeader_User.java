@@ -7,6 +7,7 @@ public class PanelHeader_User extends javax.swing.JPanel {
 
     public PanelHeader_User() {
         initComponents();
+        jLabel2.setFont(util.UITheme.title());
     }
 
     @SuppressWarnings("unchecked")
@@ -76,8 +77,6 @@ public class PanelHeader_User extends javax.swing.JPanel {
             }
         });
         jPanel3.add(jB_hoTro);
-
-        jLabel2.setFont(new java.awt.Font("Tahoma", 0, 18)); // NOI18N
         jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel2.setText("Hệ thống đặt vé máy bay");
 

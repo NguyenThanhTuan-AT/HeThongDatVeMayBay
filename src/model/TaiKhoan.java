@@ -2,6 +2,7 @@ package model;
 
 import java.util.*;
 import util.FileIOUtil;
+import util.PasswordHash;
 
 public class TaiKhoan {
 
@@ -15,6 +16,19 @@ public class TaiKhoan {
     private LoaiTaiKhoan loaiTaiKhoan;
     private String hoTen;
     private String cccd;
+    private String email;
+    private String soDienThoai;
+    private String ngaySinh; // ISO yyyy-MM-dd, compatible with existing JSON
+
+    public String getEmail() { return email; }
+    public String getSoDienThoai() { return soDienThoai; }
+    public java.time.LocalDate getNgaySinh() { return ngaySinh == null ? null : java.time.LocalDate.parse(ngaySinh); }
+    public void capNhatHoSo(String email, String phone, java.time.LocalDate birth) {
+        if (email == null || !email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) throw new IllegalArgumentException("Email không hợp lệ.");
+        if (phone == null || !phone.matches("(?:\\+84|0)[0-9]{9}")) throw new IllegalArgumentException("SĐT không hợp lệ (0 hoặc +84, tiếp theo 9 số).");
+        if (birth == null || birth.isAfter(java.time.LocalDate.now()) || birth.isBefore(java.time.LocalDate.now().minusYears(120))) throw new IllegalArgumentException("Ngày sinh không hợp lệ.");
+        this.email = email; this.soDienThoai = phone; this.ngaySinh = birth.toString();
+    }
 
     public TaiKhoan() {
     }
@@ -25,13 +39,13 @@ public class TaiKhoan {
 //            throw new IllegalArgumentException("Mật khẩu phải có ít nhất 6 ký tự");
 //        }
         this.tenDangNhap = tenDangNhap;
-        this.matKhau = matKhau;
+        this.matKhau = PasswordHash.encode(matKhau);
         this.loaiTaiKhoan = loaiTaiKhoan;
     }
 
     public TaiKhoan(String tenDangNhap, String matKhau, LoaiTaiKhoan loaiTaiKhoan, String hoTen, String cccd) {
         this.tenDangNhap = tenDangNhap;
-        this.matKhau = matKhau;
+        this.matKhau = PasswordHash.encode(matKhau);
         this.loaiTaiKhoan = loaiTaiKhoan;
         this.hoTen = hoTen;
         this.cccd = cccd;
@@ -61,7 +75,8 @@ public class TaiKhoan {
         this.tenDangNhap = tenDangNhap;
     }
 
-    public String getMatKhau() {
+    // Chỉ dùng nội bộ, tuyệt đối không hiển thị hoặc xuất Excel.
+    String getMatKhau() {
         return matKhau;
     }
 
@@ -70,7 +85,7 @@ public class TaiKhoan {
 //        if (matKhau == null || matKhau.length() < 6) {
 //            throw new IllegalArgumentException("Mật khẩu phải có ít nhất 6 ký tự");
 //        }
-        this.matKhau = matKhau;
+        this.matKhau = PasswordHash.encode(matKhau);
     }
 
     public LoaiTaiKhoan getLoaiTaiKhoan() {
@@ -81,12 +96,17 @@ public class TaiKhoan {
         this.loaiTaiKhoan = loaiTaiKhoan;
     }
 
+    public boolean migratePassword() {
+        if (PasswordHash.isEncoded(matKhau)) return false;
+        matKhau = PasswordHash.encode(matKhau); return true;
+    }
+
     public boolean laAdmin() {
         return loaiTaiKhoan == LoaiTaiKhoan.ADMIN;
     }
 
     public boolean kiemTraMatKhau(String matKhauNhapVao) {
-        return this.matKhau.equals(matKhauNhapVao);
+        return PasswordHash.verify(matKhauNhapVao, this.matKhau);
     }
 
     public void doiMatKhau(String matKhauMoi) {
@@ -98,6 +118,9 @@ public class TaiKhoan {
         this.loaiTaiKhoan = moi.getLoaiTaiKhoan();
         this.hoTen = moi.getHoTen();
         this.cccd = moi.getCccd();
+        if (moi.email != null) this.email = moi.email;
+        if (moi.soDienThoai != null) this.soDienThoai = moi.soDienThoai;
+        if (moi.ngaySinh != null) this.ngaySinh = moi.ngaySinh;
     }
 
     @Override

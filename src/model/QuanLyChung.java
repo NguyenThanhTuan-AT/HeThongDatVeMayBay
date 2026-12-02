@@ -5,8 +5,13 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Locale;
+import java.util.LinkedHashMap;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -24,6 +29,7 @@ public class QuanLyChung {
     private int lastVeId;
 
     public QuanLyChung() {
+        boolean newData = !FileIOUtil.hasSnapshot() && !FileIOUtil.hasLegacy();
         // Đọc dữ liệu từ các file
         List<ChuyenBay> listChuyenBay = FileIOUtil.docTuFile("chuyenbay.json", ChuyenBay.class);
         List<VeMayBay> listVe = FileIOUtil.docTuFile("ve.json", VeMayBay.class);
@@ -33,26 +39,72 @@ public class QuanLyChung {
         List<TaiKhoan> listTaiKhoan = FileIOUtil.docTuFile("taikhoan.json", TaiKhoan.class);
 
         // Chuyển từ List sang Map để tối ưu tốc độ truy vấn
-        mapChuyenBay = listChuyenBay.stream().collect(Collectors.toMap(ChuyenBay::getSoHieuChuyenBay, cb -> cb, (oldValue, newValue) -> oldValue, HashMap::new));
-        mapVe = listVe.stream().collect(Collectors.toMap(VeMayBay::getMaVe, ve -> ve, (oldValue, newValue) -> oldValue, HashMap::new));
-        mapHanhKhach = listHanhKhach.stream().collect(Collectors.toMap(HanhKhach::getCccd, hk -> hk, (oldValue, newValue) -> oldValue, HashMap::new));
-        mapHang = listHang.stream().collect(Collectors.toMap(HangHangKhong::getMaHang, hhk -> hhk, (oldValue, newValue) -> oldValue, HashMap::new));
-        mapMayBay = listMayBay.stream().collect(Collectors.toMap(MayBay::getSoHieuMayBay, mb -> mb, (oldValue, newValue) -> oldValue, HashMap::new));
-        mapTaiKhoan = listTaiKhoan.stream().collect(Collectors.toMap(TaiKhoan::getTenDangNhap, tk -> tk, (oldValue, newValue) -> oldValue, HashMap::new));
+        mapChuyenBay = listChuyenBay.stream().collect(Collectors.toMap(ChuyenBay::getSoHieuChuyenBay, cb -> cb, (oldValue, newValue) -> oldValue, TreeMap::new));
+        mapVe = listVe.stream().collect(Collectors.toMap(VeMayBay::getMaVe, ve -> ve, (oldValue, newValue) -> oldValue, TreeMap::new));
+        mapHanhKhach = listHanhKhach.stream().collect(Collectors.toMap(HanhKhach::getCccd, hk -> hk, (oldValue, newValue) -> oldValue, TreeMap::new));
+        mapHang = listHang.stream().collect(Collectors.toMap(HangHangKhong::getMaHang, hhk -> hhk, (oldValue, newValue) -> oldValue, TreeMap::new));
+        mapMayBay = listMayBay.stream().collect(Collectors.toMap(MayBay::getSoHieuMayBay, mb -> mb, (oldValue, newValue) -> oldValue, TreeMap::new));
+        mapTaiKhoan = listTaiKhoan.stream().collect(Collectors.toMap(TaiKhoan::getTenDangNhap, tk -> tk, (oldValue, newValue) -> oldValue, TreeMap::new));
 
         // Khởi tạo lastVeId để tạo mã vé không trùng lặp
         this.lastVeId = mapVe.keySet().stream()
-                .mapToInt(maVe -> Integer.parseInt(maVe.replaceAll("[^0-9]", "")))
+                .filter(maVe -> maVe.matches("VE[0-9]{1,9}"))
+                .mapToInt(maVe -> Integer.parseInt(maVe.substring(2)))
                 .max()
                 .orElse(0);
 
+        if (newData) { createDemo(); }
         dongBoDuLieu();
+        boolean migrated = false;
+        for (TaiKhoan tk : mapTaiKhoan.values()) migrated |= tk.migratePassword();
+        if (newData || !FileIOUtil.hasSnapshot() || migrated) luuToanBoDuLieuVaoFile();
+    }
+
+    private void createDemo() {
+        var now = LocalDate.now().plusDays(1).atTime(9,0);
+        var h = new HangHangKhong("FD", "FlightDesk Demo");
+        mapHang.put(h.getMaHang(), h);
+        var m = new MayBay("FD-A01", "FD");
+        mapMayBay.put(m.getSoHieuMayBay(),m);
+        var f1 = new ChuyenBay("FD101", "FD-A01", "Hà Nội", "TP. Hồ Chí Minh", now, now.plusHours(2), 12, 120, 1500000, 3400000);
+        var f2 = new ChuyenBay("FD102", "FD-A01", "TP. Hồ Chí Minh", "Hà Nội", now.plusHours(4), now.plusHours(6), 12, 120, 1600000, 3500000);
+        var f3 = new ChuyenBay("FD103", "FD-A01", "Hà Nội", "Đà Nẵng", now.plusDays(1), now.plusDays(1).plusHours(1), 12, 120, 1100000, 2500000);
+        for (var f : List.of(f1,f2,f3)) mapChuyenBay.put(f.getSoHieuChuyenBay(),f);
+        var admin = new TaiKhoan("admin", "DemoAdmin2026!", TaiKhoan.LoaiTaiKhoan.ADMIN, "Quản trị demo", null);
+        var user = new TaiKhoan("demo", "DemoUser2026!", TaiKhoan.LoaiTaiKhoan.USER, "Hành khách demo", "000000000001");
+        mapTaiKhoan.put(admin.getTenDangNhap(),admin); mapTaiKhoan.put(user.getTenDangNhap(),user);
+        mapHanhKhach.put(user.getCccd(),new HanhKhach(user.getCccd(),user.getHoTen()));
+    }
+
+    private static void require(boolean condition, String message) {
+        if (!condition) throw new IllegalArgumentException(message);
+    }
+    private void validateFlight(ChuyenBay f) {
+        require(f != null && f.getSoHieuChuyenBay() != null && !f.getSoHieuChuyenBay().isBlank(), "Thiếu mã chuyến bay.");
+        require(timMayBay(f.getSoHieuMayBay()) != null, "Máy bay không tồn tại.");
+        require(f.getDiemDi()!=null && f.getDiemDen()!=null && !f.getDiemDi().isBlank() && !f.getDiemDen().isBlank() && !f.getDiemDi().equalsIgnoreCase(f.getDiemDen()), "Điểm đi và đến phải khác nhau.");
+        require(f.getThoiGianDi()!=null && f.getThoiGianDen()!=null && f.getThoiGianDen().isAfter(f.getThoiGianDi()), "Thời gian đến phải sau thời gian đi.");
+        require(mapChuyenBay.values().stream().noneMatch(old ->
+                !Objects.equals(old.getSoHieuChuyenBay(), f.getSoHieuChuyenBay()) &&
+                Objects.equals(old.getSoHieuMayBay(), f.getSoHieuMayBay()) &&
+                old.getThoiGianDi().isBefore(f.getThoiGianDen()) && f.getThoiGianDi().isBefore(old.getThoiGianDen())), "Máy bay đã có chuyến bay trùng thời gian.");
+        require(f.getSoPhoThong()>=0 && f.getSoThuongGia()>=0 && f.tongSoCho()>0, "Số ghế không hợp lệ.");
+        require(Double.isFinite(f.getGiaPhoThong()) && f.getGiaPhoThong()>=0 && Double.isFinite(f.getGiaThuongGia()) && f.getGiaThuongGia()>=0, "Giá vé không hợp lệ.");
+    }
+    public double giaVe(VeMayBay ve) {
+        if (ve.getGiaDaMua()!=null) return ve.getGiaDaMua();
+        ChuyenBay cb = timChuyenBay(ve.getSoHieuChuyenBay());
+        return cb == null ? 0 : ve.laThuongGia() ? cb.getGiaThuongGia() : cb.getGiaPhoThong();
     }
 
     private void dongBoDuLieu() {
+        mapChuyenBay.values().forEach(ChuyenBay::resetLinks);
+        mapHang.values().forEach(HangHangKhong::resetLinks);
+        mapHanhKhach.values().forEach(h -> h.setDanhSachMaVe(new ArrayList<>()));
         for (VeMayBay ve : mapVe.values()) {
             ChuyenBay cb = mapChuyenBay.get(ve.getSoHieuChuyenBay());
             if (cb != null) {
+                if (ve.getGiaDaMua()==null) ve.setGiaDaMua(giaVe(ve));
                 cb.themVe(ve);
             }
             HanhKhach hk = mapHanhKhach.get(ve.getCccdHanhKhach());
@@ -81,15 +133,19 @@ public class QuanLyChung {
 
     // =============== QUẢN LÝ CHUYẾN BAY ===============
     public void themChuyenBay(ChuyenBay cb) {
+        validateFlight(cb);
+        require(!mapChuyenBay.containsKey(cb.getSoHieuChuyenBay()), "Mã chuyến bay đã tồn tại.");
         mapChuyenBay.put(cb.getSoHieuChuyenBay(), cb);
-//        FileIOUtil.ghiVaoFile("chuyenbay.json", new ArrayList<>(mapChuyenBay.values()));
+        dongBoDuLieu();
     }
 
     public void suaChuyenBay(ChuyenBay cbMoi) {
         ChuyenBay cbCu = timChuyenBay(cbMoi.getSoHieuChuyenBay());
         if (cbCu != null) {
+            validateFlight(cbMoi);
+            require(cbMoi.getSoPhoThong() >= cbCu.getSoVeDaBanPhoThong() && cbMoi.getSoThuongGia() >= cbCu.getSoVeDaBanThuongGia(), "Không thể giảm số ghế dưới số vé đã bán.");
             cbCu.capNhatThongTin(cbMoi);
-//            FileIOUtil.ghiVaoFile("chuyenbay.json", new ArrayList<>(mapChuyenBay.values()));
+            dongBoDuLieu();
         }
     }
 
@@ -102,12 +158,12 @@ public class QuanLyChung {
             }
 
             mapChuyenBay.remove(soHieu);
-//            FileIOUtil.ghiVaoFile("chuyenbay.json", new ArrayList<>(mapChuyenBay.values()));
+            dongBoDuLieu();
         }
     }
 
     public ChuyenBay timChuyenBay(String soHieu) {
-        return mapChuyenBay.get(soHieu);
+        return soHieu == null ? null : mapChuyenBay.get(soHieu);
     }
 
     public List<ChuyenBay> locChuyenBayTheoNgay(LocalDate ngay) {
@@ -148,61 +204,90 @@ public class QuanLyChung {
 
     // ================= QUẢN LÝ VÉ ================
     private String taoMaVeMoi() {
-        this.lastVeId++;
-        return String.format("VE%03d", this.lastVeId);
+        String id;
+        do { id = String.format(Locale.ROOT, "VE%03d", ++lastVeId); } while (mapVe.containsKey(id));
+        return id;
     }
 
-    public VeMayBay datVe(String cccd, String soHieuChuyenBay, VeMayBay.HangVe hangVe) {
-        String maVeMoi = taoMaVeMoi();
-        VeMayBay veMoi = new VeMayBay(maVeMoi, soHieuChuyenBay, hangVe, cccd);
-
-        mapVe.put(maVeMoi, veMoi);
-//        FileIOUtil.ghiVaoFile("ve.json", new ArrayList<>(mapVe.values()));
-
-        ChuyenBay cb = timChuyenBay(soHieuChuyenBay);
-        if (cb != null) {
-            cb.themVe(veMoi);
-        }
-
+    public synchronized VeMayBay datVe(String cccd, String soHieu, VeMayBay.HangVe hangVe) {
         HanhKhach hk = timHanhKhach(cccd);
-        if (hk != null) {
-
-            hk.themMaVe(maVeMoi);
-            FileIOUtil.ghiVaoFile("hanhkhach.json", new ArrayList<>(mapHanhKhach.values()));
-        }
-
-        return veMoi;
+        require(hk != null, "Hành khách không tồn tại.");
+        return datNhieuVe(cccd, soHieu, hangVe, List.of(new HanhKhach(cccd, hk.getHoTen()))).get(0);
     }
 
-    public void themVe(VeMayBay ve, HanhKhach hk) {
-        ChuyenBay cb = timChuyenBay(ve.getSoHieuChuyenBay());
-        if (cb != null && cb.conChoTrong(ve.getHangVe())) {
-            // Kiểm tra và thêm hành khách nếu chưa có
-            if (timHanhKhach(hk.getCccd()) == null) {
-                themHanhKhach(hk);
+    /** All-or-nothing group booking; one passenger per ticket, same cabin. */
+    public synchronized List<VeMayBay> datNhieuVe(String owner, String soHieu, VeMayBay.HangVe hangVe, List<HanhKhach> passengers) {
+        ChuyenBay cb = timChuyenBay(soHieu);
+        require(timHanhKhach(owner) != null, "Người đặt không tồn tại.");
+        require(cb != null && cb.getThoiGianDi().isAfter(LocalDateTime.now()), "Chuyến bay không tồn tại hoặc đã khởi hành.");
+        require(passengers != null && !passengers.isEmpty() && passengers.size() <= 9 && hangVe != null, "Chọn từ 1 đến 9 hành khách và hạng vé.");
+        int remaining = hangVe == VeMayBay.HangVe.PHO_THONG ? cb.getSoPhoThong()-cb.getSoVeDaBanPhoThong() : cb.getSoThuongGia()-cb.getSoVeDaBanThuongGia();
+        require(remaining >= passengers.size(), "Không đủ ghế trong hạng vé đã chọn.");
+        Set<String> seen = new HashSet<>();
+        for (HanhKhach p : passengers) {
+            require(p != null && p.getCccd() != null && p.getCccd().matches("[0-9]{12}") && p.getHoTen() != null && !p.getHoTen().isBlank(), "Mỗi hành khách cần họ tên và CCCD 12 số.");
+            require(seen.add(p.getCccd()), "CCCD hành khách bị trùng.");
+            HanhKhach old = timHanhKhach(p.getCccd());
+            require(old == null || util.SearchText.normalize(old.getHoTen()).equals(util.SearchText.normalize(p.getHoTen())), "Họ tên không khớp CCCD đã có trong hệ thống.");
+            require(mapVe.values().stream().noneMatch(v -> Objects.equals(v.getSoHieuChuyenBay(),soHieu) && Objects.equals(v.getCccdHanhKhach(),p.getCccd())), "Hành khách đã có vé trên chuyến bay này.");
+        }
+        List<String> newPassengers = new ArrayList<>(); List<VeMayBay> booked = new ArrayList<>();
+        int previousId = lastVeId;
+        try {
+            for (HanhKhach p : passengers) {
+                if (timHanhKhach(p.getCccd()) == null) { mapHanhKhach.put(p.getCccd(), new HanhKhach(p.getCccd(),p.getHoTen().trim())); newPassengers.add(p.getCccd()); }
+                VeMayBay v = new VeMayBay(taoMaVeMoi(),soHieu,hangVe,p.getCccd());
+                v.setCccdNguoiDat(owner); v.setGiaDaMua(giaVe(v)); mapVe.put(v.getMaVe(),v); booked.add(v);
             }
-            // Gắn CCCD của hành khách vào vé
-            ve.setCccdHanhKhach(hk.getCccd());
-            // Thêm mã vé vào danh sách của hành khách
-            hk.themMaVe(ve.getMaVe());
-
-            mapVe.put(ve.getMaVe(), ve);
-            cb.themVe(ve);
-
-//            FileIOUtil.ghiVaoFile("ve.json", new ArrayList<>(mapVe.values()));
-//            FileIOUtil.ghiVaoFile("hanhkhach.json", new ArrayList<>(mapHanhKhach.values()));
-            System.out.println("Thêm vé thành công!");
-        } else {
-            System.out.println("Chuyến bay không còn chỗ trống cho hạng vé này.");
+            dongBoDuLieu(); luuToanBoDuLieuVaoFile(); return List.copyOf(booked);
+        } catch (RuntimeException ex) {
+            booked.forEach(v -> mapVe.remove(v.getMaVe())); newPassengers.forEach(mapHanhKhach::remove); lastVeId = previousId; dongBoDuLieu(); throw ex;
         }
     }
+    public boolean coQuyenXemVe(String owner, VeMayBay v) { return owner != null && v != null && Objects.equals(owner, v.getCccdNguoiDat()); }
+    public List<VeMayBay> timVeCuaNguoiDat(String owner) { return mapVe.values().stream().filter(v -> coQuyenXemVe(owner,v)).toList(); }
+    public synchronized void huyVeCuaNguoiDat(String owner, String maVe) {
+        VeMayBay v = timVe(maVe); require(coQuyenXemVe(owner,v), "Bạn không có quyền hủy vé này.");
+        ChuyenBay cb = timChuyenBay(v.getSoHieuChuyenBay());
+        require(cb != null && cb.getThoiGianDi().isAfter(LocalDateTime.now()), "Không thể hủy vé sau khi chuyến bay khởi hành.");
+        xoaVe(maVe);
+        try { luuToanBoDuLieuVaoFile(); } catch(RuntimeException ex) { mapVe.put(maVe,v); dongBoDuLieu(); throw ex; }
+    }
+    public String maHangCuaChuyenBay(ChuyenBay cb) {
+        MayBay mb = cb == null ? null : timMayBay(cb.getSoHieuMayBay());
+        return mb == null ? "Không rõ" : mb.getMaHang();
+    }
+    public String tenHangCuaChuyenBay(ChuyenBay cb) {
+        HangHangKhong h = timHang(maHangCuaChuyenBay(cb)); return h == null ? "Không rõ" : h.getTenHang();
+    }
+    public synchronized void capNhatHoTen(String username, String name) {
+        TaiKhoan tk = timTaiKhoan(username); require(tk != null && name != null && !name.isBlank(), "Họ tên không được để trống.");
+        HanhKhach hk = timHanhKhach(tk.getCccd()); String old = tk.getHoTen(), oldHk = hk == null ? null : hk.getHoTen();
+        tk.setHoTen(name.trim()); if (hk != null) hk.setHoTen(name.trim());
+        try { luuToanBoDuLieuVaoFile(); } catch(RuntimeException ex) { tk.setHoTen(old); if (hk != null) hk.setHoTen(oldHk); throw ex; }
+    }
 
-    public void suaVe(VeMayBay veMoi) {
-        VeMayBay veCu = timVe(veMoi.getMaVe());
-        if (veCu != null) {
-            veCu.capNhatThongTin(veMoi);
-//            FileIOUtil.ghiVaoFile("ve.json", new ArrayList<>(mapVe.values()));
-        }
+    public synchronized void themVe(VeMayBay ve, HanhKhach hk) {
+        require(ve != null && hk != null && !mapVe.containsKey(ve.getMaVe()), "Vé hoặc hành khách không hợp lệ, hoặc mã vé trùng.");
+        ChuyenBay cb = timChuyenBay(ve.getSoHieuChuyenBay());
+        require(cb != null && cb.getThoiGianDi().isAfter(LocalDateTime.now()) && ve.getHangVe()!=null && cb.conChoTrong(ve.getHangVe()), "Chuyến bay không còn chỗ hoặc đã khởi hành.");
+        require(timHanhKhach(hk.getCccd()) != null, "Hành khách không tồn tại.");
+        ve.setCccdHanhKhach(hk.getCccd());
+        if (ve.getGiaDaMua()==null) ve.setGiaDaMua(giaVe(ve));
+        mapVe.put(ve.getMaVe(), ve); dongBoDuLieu();
+    }
+
+    public synchronized void suaVe(VeMayBay veMoi) {
+        VeMayBay cu = timVe(veMoi.getMaVe());
+        require(cu != null, "Không tìm thấy vé.");
+        ChuyenBay cb = timChuyenBay(veMoi.getSoHieuChuyenBay());
+        require(cb != null && veMoi.getHangVe()!=null, "Chuyến bay hoặc hạng vé không hợp lệ.");
+        boolean changed = !cu.getSoHieuChuyenBay().equals(veMoi.getSoHieuChuyenBay()) || cu.getHangVe()!=veMoi.getHangVe();
+        if(changed) require(cb.getThoiGianDi().isAfter(LocalDateTime.now()) && cb.conChoTrong(veMoi.getHangVe()), "Chuyến bay mới đã khởi hành hoặc hạng vé hết chỗ.");
+        cu.capNhatThongTin(veMoi);
+        if(veMoi.getGiaDaMua()!=null) cu.setGiaDaMua(veMoi.getGiaDaMua());
+        else if(changed) cu.setGiaDaMua(cu.laThuongGia()?cb.getGiaThuongGia():cb.getGiaPhoThong());
+        dongBoDuLieu();
     }
 
     public void xoaVe(String maVe) {
@@ -212,7 +297,6 @@ public class QuanLyChung {
             HanhKhach hk = timHanhKhach(veCanXoa.getCccdHanhKhach());
             if (hk != null) {
                 hk.xoaMaVe(maVe);
-//                FileIOUtil.ghiVaoFile("hanhkhach.json", new ArrayList<>(mapHanhKhach.values()));
             }
 
             ChuyenBay cb = timChuyenBay(veCanXoa.getSoHieuChuyenBay());
@@ -221,12 +305,11 @@ public class QuanLyChung {
             }
 
             mapVe.remove(maVe);
-//            FileIOUtil.ghiVaoFile("ve.json", new ArrayList<>(mapVe.values()));
         }
     }
 
     public VeMayBay timVe(String maVe) {
-        return mapVe.get(maVe);
+        return maVe == null ? null : mapVe.get(maVe);
     }
 
     public List<VeMayBay> timVeTheoCccd(String cccd) {
@@ -246,7 +329,7 @@ public class QuanLyChung {
                 })
                 .mapToDouble(ve -> {
                     ChuyenBay cb = timChuyenBay(ve.getSoHieuChuyenBay());
-                    return ve.getHangVe() == VeMayBay.HangVe.THUONG_GIA ? cb.getGiaThuongGia() : cb.getGiaPhoThong();
+                    return giaVe(ve);
                 })
                 .sum();
     }
@@ -266,37 +349,36 @@ public class QuanLyChung {
                 })
                 .mapToDouble(ve -> {
                     ChuyenBay cb = timChuyenBay(ve.getSoHieuChuyenBay());
-                    return ve.getHangVe() == VeMayBay.HangVe.THUONG_GIA ? cb.getGiaThuongGia() : cb.getGiaPhoThong();
+                    return giaVe(ve);
                 })
                 .sum();
     }
 
     // ================ QUẢN LÝ HÀNH KHÁCH =============
     public void themHanhKhach(HanhKhach hk) {
+        require(hk.getCccd()!=null && !hk.getCccd().isBlank() && !mapHanhKhach.containsKey(hk.getCccd()), "CCCD không hợp lệ hoặc trùng.");
         mapHanhKhach.put(hk.getCccd(), hk);
-//        FileIOUtil.ghiVaoFile("hanhkhach.json", new ArrayList<>(mapHanhKhach.values()));
     }
 
     public void suaHanhKhach(HanhKhach hkMoi) {
         HanhKhach hkCu = timHanhKhach(hkMoi.getCccd());
         if (hkCu != null) {
             hkCu.setHoTen(hkMoi.getHoTen()); // Giả định chỉ sửa họ tên
-//            FileIOUtil.ghiVaoFile("hanhkhach.json", new ArrayList<>(mapHanhKhach.values()));
         }
     }
 
     public void xoaHanhKhach(String cccd) {
+        require(mapTaiKhoan.values().stream().noneMatch(t -> Objects.equals(t.getCccd(),cccd)), "Hành khách còn tài khoản đăng nhập.");
         HanhKhach hk = timHanhKhach(cccd);
         if (hk != null) {
             // Xóa tất cả vé liên quan
             new ArrayList<>(hk.getDanhSachMaVe()).forEach(this::xoaVe);
         }
         mapHanhKhach.remove(cccd);
-//        FileIOUtil.ghiVaoFile("hanhkhach.json", new ArrayList<>(mapHanhKhach.values()));
     }
 
     public HanhKhach timHanhKhach(String cccd) {
-        return mapHanhKhach.get(cccd);
+        return cccd == null ? null : mapHanhKhach.get(cccd);
     }
 
     public HanhKhach timHanhKhachTheoMaVe(String maVe) {
@@ -311,7 +393,7 @@ public class QuanLyChung {
         return mapVe.values().stream()
                 .filter(ve -> ve.getSoHieuChuyenBay().equals(soHieu))
                 .map(ve -> timHanhKhach(ve.getCccdHanhKhach()))
-                .distinct()
+                .filter(Objects::nonNull).distinct().sorted(Comparator.comparing(HanhKhach::getHoTen, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
                 .collect(Collectors.toList());
     }
 
@@ -349,56 +431,61 @@ public class QuanLyChung {
 
     // ================ QUẢN LÝ HÃNG HÀNG KHÔNG =============
     public void themHang(HangHangKhong hhk) {
+        require(!mapHang.containsKey(hhk.getMaHang()), "Mã hãng đã tồn tại.");
         mapHang.put(hhk.getMaHang(), hhk);
-//        FileIOUtil.ghiVaoFile("hang.json", new ArrayList<>(mapHang.values()));
     }
 
     public void suaHang(HangHangKhong hhkMoi) {
         HangHangKhong hhkCu = timHang(hhkMoi.getMaHang());
         if (hhkCu != null) {
             hhkCu.capNhatThongTin(hhkMoi);
-//            FileIOUtil.ghiVaoFile("hang.json", new ArrayList<>(mapHang.values()));
         }
     }
 
     public void xoaHang(String maHang) {
+        require(mapMayBay.values().stream().noneMatch(m -> maHang.equals(m.getMaHang())), "Hãng vẫn còn máy bay.");
         mapHang.remove(maHang);
-//        FileIOUtil.ghiVaoFile("hang.json", new ArrayList<>(mapHang.values()));
     }
 
     public HangHangKhong timHang(String maHang) {
-        return mapHang.get(maHang);
+        return maHang == null ? null : mapHang.get(maHang);
     }
 
     // ================ QUẢN LÝ MÁY BAY =============
     public void themMayBay(MayBay mb) {
+        require(timHang(mb.getMaHang()) != null && !mapMayBay.containsKey(mb.getSoHieuMayBay()), "Hãng không tồn tại hoặc mã máy bay trùng.");
         mapMayBay.put(mb.getSoHieuMayBay(), mb);
-//        FileIOUtil.ghiVaoFile("maybay.json", new ArrayList<>(mapMayBay.values()));
+        dongBoDuLieu();
     }
 
     public void suaMayBay(MayBay mbMoi) {
         MayBay mbCu = timMayBay(mbMoi.getSoHieuMayBay());
         if (mbCu != null) {
+            require(timHang(mbMoi.getMaHang()) != null, "Hãng không tồn tại.");
             mbCu.capNhatThongTin(mbMoi);
-//            FileIOUtil.ghiVaoFile("maybay.json", new ArrayList<>(mapMayBay.values()));
+            dongBoDuLieu();
         }
     }
 
     public void xoaMayBay(String soHieu) {
+        require(mapChuyenBay.values().stream().noneMatch(f -> soHieu.equals(f.getSoHieuMayBay())), "Máy bay vẫn còn chuyến bay.");
         mapMayBay.remove(soHieu);
-//        FileIOUtil.ghiVaoFile("maybay.json", new ArrayList<>(mapMayBay.values()));
+        dongBoDuLieu();
     }
 
     public MayBay timMayBay(String soHieu) {
-        return mapMayBay.get(soHieu);
+        return soHieu == null ? null : mapMayBay.get(soHieu);
     }
 
     // ================ QUẢN LÝ TÀI KHOẢN =============
     public void themTaiKhoan(TaiKhoan tk) {
-        if (mapTaiKhoan.containsKey(tk.getTenDangNhap())) {
-            System.out.println("Tên đăng nhập đã tồn tại.");
-            return;
+        require(!mapTaiKhoan.containsKey(tk.getTenDangNhap()), "Tên đăng nhập đã tồn tại.");
+        if (!tk.laAdmin()) {
+            require(tk.getCccd()!=null && tk.getCccd().matches("[0-9]{12}") && tk.getHoTen()!=null && !tk.getHoTen().isBlank(), "Tài khoản USER cần CCCD 12 số và họ tên.");
+            require(mapTaiKhoan.values().stream().noneMatch(t -> Objects.equals(t.getCccd(),tk.getCccd())), "CCCD đã được đăng ký.");
         }
+        HanhKhach existing = timHanhKhach(tk.getCccd());
+        require(existing == null || tk.laAdmin() || util.SearchText.normalize(existing.getHoTen()).equals(util.SearchText.normalize(tk.getHoTen())), "Tên không khớp hành khách đã có.");
         mapTaiKhoan.put(tk.getTenDangNhap(), tk);
         if (tk.getLoaiTaiKhoan() == TaiKhoan.LoaiTaiKhoan.USER) {
             // Khi tạo tài khoản user, tự động tạo một hành khách tương ứng
@@ -408,15 +495,24 @@ public class QuanLyChung {
             }
         }
 
-//        FileIOUtil.ghiVaoFile("taikhoan.json", new ArrayList<>(mapTaiKhoan.values()));
-        System.out.println("Thêm tài khoản thành công!");
+        luuToanBoDuLieuVaoFile();
     }
 
     public void suaTaiKhoan(TaiKhoan tkMoi) {
         TaiKhoan tkCu = timTaiKhoan(tkMoi.getTenDangNhap());
         if (tkCu != null) {
-            tkCu.capNhatThongTin(tkMoi);
-//            FileIOUtil.ghiVaoFile("taikhoan.json", new ArrayList<>(mapTaiKhoan.values()));
+            if (tkCu != tkMoi) {
+                if (tkMoi.getHoTen()==null) tkMoi.setHoTen(tkCu.getHoTen());
+                if (tkMoi.getCccd()==null) tkMoi.setCccd(tkCu.getCccd());
+                require(!tkCu.laAdmin() || tkMoi.laAdmin() || mapTaiKhoan.values().stream().filter(TaiKhoan::laAdmin).count()>1, "Không thể bỏ quyền admin cuối cùng.");
+                if (!tkMoi.laAdmin()) {
+                    require(tkMoi.getCccd()!=null && tkMoi.getCccd().matches("[0-9]{12}") && tkMoi.getHoTen()!=null && !tkMoi.getHoTen().isBlank(), "USER cần CCCD và họ tên.");
+                    require(mapTaiKhoan.values().stream().noneMatch(t -> t != tkCu && Objects.equals(t.getCccd(),tkMoi.getCccd())), "CCCD đã được đăng ký.");
+                    if (timHanhKhach(tkMoi.getCccd()) == null) themHanhKhach(new HanhKhach(tkMoi.getCccd(),tkMoi.getHoTen()));
+                }
+                tkCu.capNhatThongTin(tkMoi);
+            }
+            luuToanBoDuLieuVaoFile();
         }
     }
 
@@ -424,28 +520,19 @@ public class QuanLyChung {
         TaiKhoan tkCanXoa = mapTaiKhoan.get(tenDangNhap);
 
         if (tkCanXoa != null) {
-            // Nếu tài khoản là USER, tìm và xóa hành khách tương ứng
-            if (tkCanXoa.getLoaiTaiKhoan() == TaiKhoan.LoaiTaiKhoan.USER) {
-                String cccd = tkCanXoa.getCccd();
-                if (cccd != null && mapHanhKhach.containsKey(cccd)) {
-                    mapHanhKhach.remove(cccd);
-                    // Ghi lại file hành khách sau khi xóa
-//                    FileIOUtil.ghiVaoFile("hanhkhach.json", new ArrayList<>(mapHanhKhach.values()));
-                }
-            }
-
+            require(!tkCanXoa.laAdmin() || mapTaiKhoan.values().stream().filter(TaiKhoan::laAdmin).count()>1, "Không thể xóa admin cuối cùng.");
+            // Giữ hành khách/vé lịch sử khi xóa tài khoản đăng nhập.
             mapTaiKhoan.remove(tenDangNhap);
-//            FileIOUtil.ghiVaoFile("taikhoan.json", new ArrayList<>(mapTaiKhoan.values()));
         }
     }
 
     public TaiKhoan timTaiKhoan(String tenDangNhap) {
-        return mapTaiKhoan.get(tenDangNhap);
+        return tenDangNhap == null ? null : mapTaiKhoan.get(tenDangNhap);
     }
 
     public boolean kiemTraDangNhap(String tenDangNhap, String matKhau) {
         TaiKhoan tk = timTaiKhoan(tenDangNhap);
-        return tk != null && tk.getMatKhau().equals(matKhau);
+        return tk != null && tk.kiemTraMatKhau(matKhau);
     }
 
     // ============== TIỆN ÍCH =============
@@ -458,11 +545,11 @@ public class QuanLyChung {
     }
 
     public List<HanhKhach> getDanhSachHanhKhach() {
-        return new ArrayList<>(mapHanhKhach.values());
+        return mapHanhKhach.values().stream().sorted(Comparator.comparing(HanhKhach::getHoTen, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)).thenComparing(HanhKhach::getCccd)).collect(Collectors.toCollection(ArrayList::new));
     }
 
     public List<HangHangKhong> getDanhSachHang() {
-        return new ArrayList<>(mapHang.values());
+        return mapHang.values().stream().sorted(Comparator.comparing(HangHangKhong::getTenHang,String.CASE_INSENSITIVE_ORDER)).collect(Collectors.toCollection(ArrayList::new));
     }
 
     public List<MayBay> getDanhSachMayBay() {
@@ -504,7 +591,7 @@ public class QuanLyChung {
     }
 
     public Map<String, Map<String, Integer>> thongKeSoVeConLaiTheoNgay(LocalDate ngay) {
-        Map<String, Map<String, Integer>> ketQua = new HashMap<>();
+        Map<String, Map<String, Integer>> ketQua = new TreeMap<>();
         for (ChuyenBay cb : mapChuyenBay.values()) {
             if (cb.getThoiGianDi() != null && cb.getThoiGianDi().toLocalDate().equals(ngay)) {
                 int phoThongCon = cb.getSoPhoThong() - cb.getSoVeDaBanPhoThong();
@@ -519,7 +606,7 @@ public class QuanLyChung {
     }
 
     public Map<String, Double> thongKeDoanhThuTheoTungHang(int thang, int nam) {
-        Map<String, Double> doanhThuMoiHang = new HashMap<>();
+        Map<String, Double> doanhThuMoiHang = new TreeMap<>();
 
         for (HangHangKhong hhk : mapHang.values()) {
             double tongDoanhThu = hhk.getDanhSachChuyenBay().stream()
@@ -529,7 +616,7 @@ public class QuanLyChung {
                     .mapToDouble(cb -> {
                         return cb.getDanhSachVe().stream()
                                 .mapToDouble(ve -> {
-                                    return (ve.getHangVe() == VeMayBay.HangVe.THUONG_GIA) ? cb.getGiaThuongGia() : cb.getGiaPhoThong();
+                                    return giaVe(ve);
                                 }).sum();
                     }).sum();
             doanhThuMoiHang.put(hhk.getMaHang(), tongDoanhThu);
@@ -549,7 +636,7 @@ public class QuanLyChung {
             LocalDate ngay = cb.getThoiGianDi().toLocalDate();
             double doanhThuChuyenBay = cb.getDanhSachVe().stream()
                     .mapToDouble(ve -> {
-                        return ve.getHangVe() == VeMayBay.HangVe.THUONG_GIA ? cb.getGiaThuongGia() : cb.getGiaPhoThong();
+                        return giaVe(ve);
                     })
                     .sum();
 
@@ -560,13 +647,23 @@ public class QuanLyChung {
         return doanhThuTheoNgay;
     }
 
-    public void luuToanBoDuLieuVaoFile() {
-        FileIOUtil.ghiVaoFile("chuyenbay.json", new ArrayList<>(mapChuyenBay.values()));
-        FileIOUtil.ghiVaoFile("ve.json", new ArrayList<>(mapVe.values()));
-        FileIOUtil.ghiVaoFile("hanhkhach.json", new ArrayList<>(mapHanhKhach.values()));
-        FileIOUtil.ghiVaoFile("hang.json", new ArrayList<>(mapHang.values()));
-        FileIOUtil.ghiVaoFile("maybay.json", new ArrayList<>(mapMayBay.values()));
-        FileIOUtil.ghiVaoFile("taikhoan.json", new ArrayList<>(mapTaiKhoan.values()));
+    public List<ChuyenBay> locChuyenBayTheoNgayDen(LocalDate ngay) {
+        return getDanhSachChuyenBay().stream().filter(f -> f.getThoiGianDen()!=null && f.getThoiGianDen().toLocalDate().equals(ngay)).toList();
+    }
+    public Map<String, Double> thongKeDoanhThuTheoNam(int nam) {
+        Map<String,Double> result = new TreeMap<>();
+        for (var h : mapHang.values()) {
+            double total=0; for (int month=1; month<=12; month++) total+=thongKeDoanhThuTheoHang(h.getMaHang(),month,nam);
+            result.put(h.getMaHang(),total);
+        }
+        return result;
+    }
+    public synchronized void luuToanBoDuLieuVaoFile() {
+        Map<String,Object> data = new LinkedHashMap<>();
+        data.put("chuyenbay.json", getDanhSachChuyenBay()); data.put("ve.json", getDanhSachVe());
+        data.put("hanhkhach.json", getDanhSachHanhKhach()); data.put("hang.json", getDanhSachHang());
+        data.put("maybay.json", getDanhSachMayBay()); data.put("taikhoan.json", getDanhSachTaiKhoan());
+        FileIOUtil.saveSnapshot(data);
     }
 
     @Override

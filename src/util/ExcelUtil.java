@@ -13,6 +13,10 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 public class ExcelUtil {
+    private static void writeMoney(Cell cell, String value, CellStyle style) {
+        try { cell.setCellValue(Double.parseDouble(value.replace("VNĐ", "").replaceAll("[,.\\s]", ""))); cell.setCellStyle(style); }
+        catch (NumberFormatException ex) { cell.setCellValue(value); }
+    }
 
     public static void xuatFileExcelChuyenBay(List<ChuyenBay> danhSach, String tenFile) {
         // Định dạng thời gian để hiển thị trong Excel
@@ -20,6 +24,10 @@ public class ExcelUtil {
 
         // Tạo một workbook (file Excel) mới
         try (Workbook workbook = new XSSFWorkbook()) {
+            workbook.getFontAt(0).setFontName("Arial");
+            workbook.getFontAt(0).setFontHeightInPoints((short)11);
+            CellStyle money = workbook.createCellStyle(); money.setDataFormat(workbook.createDataFormat().getFormat("#,##0 \"VNĐ\""));
+            CellStyle date = workbook.createCellStyle(); date.setDataFormat(workbook.createDataFormat().getFormat("dd/mm/yyyy hh:mm"));
             // Tạo một trang tính (sheet) trong file Excel
             Sheet sheet = workbook.createSheet("Danh Sách Chuyến Bay");
 
@@ -34,7 +42,7 @@ public class ExcelUtil {
             CellStyle headerCellStyle = workbook.createCellStyle();
             // 2. Tạo đối tượng Font từ workbook, khai báo đúng kiểu của thư viện POI
             org.apache.poi.ss.usermodel.Font headerFont = workbook.createFont();
-            headerFont.setBold(true);
+            headerFont.setFontName("Arial"); headerFont.setFontHeightInPoints((short)11); headerFont.setBold(true);
             // 3. Gán font vào style
             headerCellStyle.setFont(headerFont);
 
@@ -54,12 +62,12 @@ public class ExcelUtil {
                 row.createCell(1).setCellValue(cb.getSoHieuMayBay());
                 row.createCell(2).setCellValue(cb.getDiemDi());
                 row.createCell(3).setCellValue(cb.getDiemDen());
-                row.createCell(4).setCellValue(cb.getThoiGianDi().format(formatter));
-                row.createCell(5).setCellValue(cb.getThoiGianDen().format(formatter));
+                Cell departure = row.createCell(4); departure.setCellValue(cb.getThoiGianDi()); departure.setCellStyle(date);
+                Cell arrival = row.createCell(5); arrival.setCellValue(cb.getThoiGianDen()); arrival.setCellStyle(date);
                 row.createCell(6).setCellValue(cb.getSoPhoThong());
                 row.createCell(7).setCellValue(cb.getSoThuongGia());
-                row.createCell(8).setCellValue(cb.getGiaPhoThong());
-                row.createCell(9).setCellValue(cb.getGiaThuongGia());
+                Cell economy = row.createCell(8); economy.setCellValue(cb.getGiaPhoThong()); economy.setCellStyle(money);
+                Cell business = row.createCell(9); business.setCellValue(cb.getGiaThuongGia()); business.setCellStyle(money);
                 row.createCell(10).setCellValue(cb.getSoVeDaBan());
             }
 
@@ -82,6 +90,10 @@ public class ExcelUtil {
 
     public static void xuatFileExcelHanhKhach(List<model.HanhKhach> danhSach, String tenFile) {
         try (Workbook workbook = new XSSFWorkbook()) {
+            workbook.getFontAt(0).setFontName("Arial");
+            workbook.getFontAt(0).setFontHeightInPoints((short)11);
+            CellStyle money = workbook.createCellStyle(); money.setDataFormat(workbook.createDataFormat().getFormat("#,##0 \"VNĐ\""));
+            CellStyle date = workbook.createCellStyle(); date.setDataFormat(workbook.createDataFormat().getFormat("dd/mm/yyyy hh:mm"));
             Sheet sheet = workbook.createSheet("Danh Sách Hành Khách");
 
             // --- Tạo Tiêu đề ---
@@ -90,7 +102,7 @@ public class ExcelUtil {
 
             CellStyle headerCellStyle = workbook.createCellStyle();
             org.apache.poi.ss.usermodel.Font headerFont = workbook.createFont();
-            headerFont.setBold(true);
+            headerFont.setFontName("Arial"); headerFont.setFontHeightInPoints((short)11); headerFont.setBold(true);
             headerCellStyle.setFont(headerFont);
 
             for (int i = 0; i < columns.length; i++) {
@@ -125,6 +137,10 @@ public class ExcelUtil {
 
     public static void xuatFileExcelVeMayBay(List<model.VeMayBay> danhSach, model.QuanLyChung quanLy, String tenFile) {
         try (Workbook workbook = new XSSFWorkbook()) {
+            workbook.getFontAt(0).setFontName("Arial");
+            workbook.getFontAt(0).setFontHeightInPoints((short)11);
+            CellStyle money = workbook.createCellStyle(); money.setDataFormat(workbook.createDataFormat().getFormat("#,##0 \"VNĐ\""));
+            CellStyle date = workbook.createCellStyle(); date.setDataFormat(workbook.createDataFormat().getFormat("dd/mm/yyyy hh:mm"));
             Sheet sheet = workbook.createSheet("Danh Sách Vé Máy Bay");
 
             // --- Tạo Tiêu đề ---
@@ -133,7 +149,7 @@ public class ExcelUtil {
 
             CellStyle headerCellStyle = workbook.createCellStyle();
             org.apache.poi.ss.usermodel.Font headerFont = workbook.createFont();
-            headerFont.setBold(true);
+            headerFont.setFontName("Arial"); headerFont.setFontHeightInPoints((short)11); headerFont.setBold(true);
             headerCellStyle.setFont(headerFont);
 
             for (int i = 0; i < columns.length; i++) {
@@ -154,7 +170,7 @@ public class ExcelUtil {
                 String tenHanhKhach = (hk != null) ? hk.getHoTen() : "Không tìm thấy";
                 double giaVe = 0;
                 if (cb != null) {
-                    giaVe = (ve.getHangVe() == model.VeMayBay.HangVe.THUONG_GIA) ? cb.getGiaThuongGia() : cb.getGiaPhoThong();
+                    giaVe = quanLy.giaVe(ve);
                 }
 
                 row.createCell(0).setCellValue(ve.getMaVe());
@@ -162,7 +178,7 @@ public class ExcelUtil {
                 row.createCell(2).setCellValue(ve.getHangVe().toString());
                 row.createCell(3).setCellValue(ve.getCccdHanhKhach());
                 row.createCell(4).setCellValue(tenHanhKhach);
-                row.createCell(5).setCellValue(giaVe);
+                Cell fare = row.createCell(5); fare.setCellValue(giaVe); fare.setCellStyle(money);
             }
 
             for (int i = 0; i < columns.length; i++) {
@@ -181,6 +197,10 @@ public class ExcelUtil {
 
     public static void xuatFileExcelMayBay(List<model.MayBay> danhSach, String tenFile) {
         try (Workbook workbook = new XSSFWorkbook()) {
+            workbook.getFontAt(0).setFontName("Arial");
+            workbook.getFontAt(0).setFontHeightInPoints((short)11);
+            CellStyle money = workbook.createCellStyle(); money.setDataFormat(workbook.createDataFormat().getFormat("#,##0 \"VNĐ\""));
+            CellStyle date = workbook.createCellStyle(); date.setDataFormat(workbook.createDataFormat().getFormat("dd/mm/yyyy hh:mm"));
             Sheet sheet = workbook.createSheet("Danh Sách Máy Bay");
 
             // --- Tạo Tiêu đề ---
@@ -189,7 +209,7 @@ public class ExcelUtil {
 
             CellStyle headerCellStyle = workbook.createCellStyle();
             org.apache.poi.ss.usermodel.Font headerFont = workbook.createFont();
-            headerFont.setBold(true);
+            headerFont.setFontName("Arial"); headerFont.setFontHeightInPoints((short)11); headerFont.setBold(true);
             headerCellStyle.setFont(headerFont);
 
             for (int i = 0; i < columns.length; i++) {
@@ -222,15 +242,19 @@ public class ExcelUtil {
 
     public static void xuatFileExcelTaiKhoan(List<model.TaiKhoan> danhSach, String tenFile) {
         try (Workbook workbook = new XSSFWorkbook()) {
+            workbook.getFontAt(0).setFontName("Arial");
+            workbook.getFontAt(0).setFontHeightInPoints((short)11);
+            CellStyle money = workbook.createCellStyle(); money.setDataFormat(workbook.createDataFormat().getFormat("#,##0 \"VNĐ\""));
+            CellStyle date = workbook.createCellStyle(); date.setDataFormat(workbook.createDataFormat().getFormat("dd/mm/yyyy hh:mm"));
             Sheet sheet = workbook.createSheet("Danh Sách Tài Khoản");
 
             // --- Tạo Tiêu đề ---
             Row headerRow = sheet.createRow(0);
-            String[] columns = {"Tên đăng nhập", "Mật khẩu", "Loại tài khoản", "Họ tên", "CCCD"};
+            String[] columns = {"Tên đăng nhập", "Loại tài khoản", "Họ tên", "CCCD"};
 
             CellStyle headerCellStyle = workbook.createCellStyle();
             org.apache.poi.ss.usermodel.Font headerFont = workbook.createFont();
-            headerFont.setBold(true);
+            headerFont.setFontName("Arial"); headerFont.setFontHeightInPoints((short)11); headerFont.setBold(true);
             headerCellStyle.setFont(headerFont);
 
             for (int i = 0; i < columns.length; i++) {
@@ -244,11 +268,10 @@ public class ExcelUtil {
             for (model.TaiKhoan tk : danhSach) {
                 Row row = sheet.createRow(rowNum++);
                 row.createCell(0).setCellValue(tk.getTenDangNhap());
-                row.createCell(1).setCellValue(tk.getMatKhau()); // Lưu ý: Trong thực tế không nên xuất mật khẩu ra file
-                row.createCell(2).setCellValue(tk.getLoaiTaiKhoan().toString());
+                row.createCell(1).setCellValue(tk.getLoaiTaiKhoan().toString());
                 // Kiểm tra null cho họ tên và cccd vì tài khoản admin có thể không có
-                row.createCell(3).setCellValue(tk.getHoTen() != null ? tk.getHoTen() : "");
-                row.createCell(4).setCellValue(tk.getCccd() != null ? tk.getCccd() : "");
+                row.createCell(2).setCellValue(tk.getHoTen() != null ? tk.getHoTen() : "");
+                row.createCell(3).setCellValue(tk.getCccd() != null ? tk.getCccd() : "");
             }
 
             for (int i = 0; i < columns.length; i++) {
@@ -267,13 +290,17 @@ public class ExcelUtil {
 
     public static void xuatFileExcelThongKe(javax.swing.table.TableModel tableModel, String tongDoanhThu, String tenFile) {
         try (Workbook workbook = new XSSFWorkbook()) {
+            workbook.getFontAt(0).setFontName("Arial");
+            workbook.getFontAt(0).setFontHeightInPoints((short)11);
+            CellStyle money = workbook.createCellStyle(); money.setDataFormat(workbook.createDataFormat().getFormat("#,##0 \"VNĐ\""));
+            CellStyle date = workbook.createCellStyle(); date.setDataFormat(workbook.createDataFormat().getFormat("dd/mm/yyyy hh:mm"));
             Sheet sheet = workbook.createSheet("Báo Cáo Doanh Thu");
 
             // --- Tạo Tiêu đề ---
             Row headerRow = sheet.createRow(0);
             CellStyle headerCellStyle = workbook.createCellStyle();
             org.apache.poi.ss.usermodel.Font headerFont = workbook.createFont();
-            headerFont.setBold(true);
+            headerFont.setFontName("Arial"); headerFont.setFontHeightInPoints((short)11); headerFont.setBold(true);
             headerCellStyle.setFont(headerFont);
 
             for (int i = 0; i < tableModel.getColumnCount(); i++) {
@@ -288,7 +315,12 @@ public class ExcelUtil {
                 Row row = sheet.createRow(rowNum++);
                 for (int j = 0; j < tableModel.getColumnCount(); j++) {
                     Object value = tableModel.getValueAt(i, j);
-                    row.createCell(j).setCellValue(value != null ? value.toString() : "");
+                    Cell cell = row.createCell(j);
+                    if (j == 1 && value instanceof Number n) { cell.setCellValue(n.doubleValue()); cell.setCellStyle(money); }
+                    else if (j == 1) writeMoney(cell, value == null ? "" : value.toString(), money);
+                    else if (j == 0 && value instanceof java.time.LocalDate d) { cell.setCellValue(d); cell.setCellStyle(date); }
+                    else if(j == 0 && value instanceof String t && t.matches("[0-9]{2}/[0-9]{2}/[0-9]{4}")) { cell.setCellValue(java.time.LocalDate.parse(t, java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu"))); cell.setCellStyle(date); }
+                    else cell.setCellValue(value == null ? "" : value.toString());
                 }
             }
 
@@ -299,7 +331,7 @@ public class ExcelUtil {
             totalLabelCell.setCellValue("Tổng cộng:");
             totalLabelCell.setCellStyle(headerCellStyle); // In đậm chữ "Tổng cộng"
 
-            summaryRow.createCell(1).setCellValue(tongDoanhThu);
+            writeMoney(summaryRow.createCell(1), tongDoanhThu, money);
 
             for (int i = 0; i < tableModel.getColumnCount(); i++) {
                 sheet.autoSizeColumn(i);

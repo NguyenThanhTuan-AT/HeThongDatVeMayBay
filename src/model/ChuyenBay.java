@@ -18,7 +18,7 @@ public class ChuyenBay {
     private int soPhoThong;
     private double giaPhoThong;
     private double giaThuongGia;
-    private List<VeMayBay> danhSachVe = new ArrayList<>();
+    private transient List<VeMayBay> danhSachVe = new ArrayList<>();
 
     public ChuyenBay() {
     }
@@ -37,16 +37,18 @@ public class ChuyenBay {
     }
 
     public void themVe(VeMayBay ve) {
-        danhSachVe.add(ve);
+        if (danhSachVe.stream().noneMatch(v -> v.getMaVe().equals(ve.getMaVe()))) danhSachVe.add(ve);
     }
 
     public void xoaVe(VeMayBay ve) {
-        danhSachVe.remove(ve);
+        danhSachVe.removeIf(v -> v.getMaVe().equals(ve.getMaVe()));
     }
 
     public List<VeMayBay> getDanhSachVe() {
-        return danhSachVe;
+        return List.copyOf(danhSachVe);
     }
+
+    void resetLinks() { danhSachVe = new ArrayList<>(); }
 
     public int getSoVeDaBan() {
         return danhSachVe.size();
@@ -101,7 +103,7 @@ public class ChuyenBay {
     }
 
     public LocalDateTime getThoiGianDen() {
-        if (thoiGianDi != null && thoiGianDen.isBefore(thoiGianDi)) {
+        if (thoiGianDi != null && thoiGianDen != null && thoiGianDen.isBefore(thoiGianDi)) {
             throw new IllegalArgumentException("Thời gian đến phải sau thời gian đi");
         }
         return thoiGianDen;

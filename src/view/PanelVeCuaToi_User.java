@@ -13,8 +13,11 @@ public class PanelVeCuaToi_User extends javax.swing.JPanel {
 
     public PanelVeCuaToi_User() {
         initComponents();
+        jLabel2.setFont(util.UITheme.title());
 
         tableModel = (DefaultTableModel) jTable_dsVe.getModel();
+        jB_xoaVe.setEnabled(false);
+
 
     }
 
@@ -33,74 +36,72 @@ public class PanelVeCuaToi_User extends javax.swing.JPanel {
 
         jTable_dsVe.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null}
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
             },
             new String [] {
-                "Mã vé", "Số hiệu CB", "Hạng vé", "Ngày đi", "Giá vé"
+                "Mã vé", "Số hiệu CB", "Hạng vé", "Ngày đi", "Giá vé", "Hành khách"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false
+                false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
-                return canEdit [columnIndex];
+                return false;
             }
         });
         jScrollPane2.setViewportView(jTable_dsVe);
 
         add(jScrollPane2, java.awt.BorderLayout.CENTER);
-
-        jLabel2.setFont(new java.awt.Font("Tahoma", 0, 18)); // NOI18N
         jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel2.setText("Danh sách vé của tôi");
         add(jLabel2, java.awt.BorderLayout.PAGE_START);
@@ -129,11 +130,11 @@ public class PanelVeCuaToi_User extends javax.swing.JPanel {
 
     public void loadDataToTable(QuanLyChung quanLy, String cccd) {
         tableModel.setRowCount(0);
-        for (VeMayBay ve : quanLy.timVeTheoCccd(cccd)) {
+        for (VeMayBay ve : quanLy.timVeCuaNguoiDat(cccd)) {
             ChuyenBay cb = quanLy.timChuyenBay(ve.getSoHieuChuyenBay());
             double giaVe = 0;
             if (cb != null) {
-                giaVe = (ve.getHangVe() == VeMayBay.HangVe.THUONG_GIA) ? cb.getGiaThuongGia() : cb.getGiaPhoThong();
+                giaVe = quanLy.giaVe(ve);
             }
 
             Object[] row = new Object[]{
@@ -141,7 +142,7 @@ public class PanelVeCuaToi_User extends javax.swing.JPanel {
                 ve.getSoHieuChuyenBay(),
                 chuyenDoiTenHangVe(ve.getHangVe()),
                 cb != null ? cb.getThoiGianDi().format(util.DateTimeUtil.DATE_FORMATTER) : "N/A",
-                String.format("%,.0f VNĐ", giaVe)
+                String.format("%,.0f VNĐ", giaVe), java.util.Optional.ofNullable(quanLy.timHanhKhach(ve.getCccdHanhKhach())).map(model.HanhKhach::getHoTen).orElse("Không rõ")
             };
             tableModel.addRow(row);
         }

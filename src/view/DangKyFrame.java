@@ -13,6 +13,17 @@ public class DangKyFrame extends javax.swing.JDialog {
         super(parent, modal);
         this.quanLy = quanLy;
         initComponents();
+        jLabel6.setFont(util.UITheme.title());
+        jB_dangKy.setFont(util.UITheme.caption());
+        baoloimail.setFont(util.UITheme.caption());
+        jLabel10.setFont(util.UITheme.caption());
+        baoloiName.setFont(util.UITheme.caption());
+        baoloiTenDN.setFont(util.UITheme.caption());
+        baoloiMK.setFont(util.UITheme.caption());
+        baoloiXacThuc.setFont(util.UITheme.caption());
+        jLabel10.setText("");
+        jT_Email.setHorizontalAlignment(javax.swing.JTextField.LEFT);
+        jT_Email.setToolTipText("Ví dụ: ten@example.com");
         this.setLocationRelativeTo(parent);
 
         jRadioButton_matKhau.addActionListener(evt -> {
@@ -104,8 +115,6 @@ public class DangKyFrame extends javax.swing.JDialog {
         jT_Email.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
 
         jT_hoTen.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
-
-        jLabel6.setFont(new java.awt.Font("Tahoma", 0, 18)); // NOI18N
         jLabel6.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel6.setText("ĐĂNG KÍ TÀI KHOẢN");
 
@@ -114,31 +123,17 @@ public class DangKyFrame extends javax.swing.JDialog {
 
         jL_Email.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jL_Email.setText("Email : ");
-
-        jB_dangKy.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jB_dangKy.setText("Đăng ký");
         jB_dangKy.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jB_dangKyActionPerformed(evt);
             }
         });
-
-        baoloimail.setFont(new java.awt.Font("Tahoma", 0, 9)); // NOI18N
         baoloimail.setForeground(new java.awt.Color(255, 51, 51));
-
-        jLabel10.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         jLabel10.setText("@gmail.com");
-
-        baoloiName.setFont(new java.awt.Font("Tahoma", 0, 9)); // NOI18N
         baoloiName.setForeground(new java.awt.Color(255, 51, 51));
-
-        baoloiTenDN.setFont(new java.awt.Font("Tahoma", 0, 9)); // NOI18N
         baoloiTenDN.setForeground(new java.awt.Color(255, 51, 51));
-
-        baoloiMK.setFont(new java.awt.Font("Tahoma", 0, 9)); // NOI18N
         baoloiMK.setForeground(new java.awt.Color(255, 51, 51));
-
-        baoloiXacThuc.setFont(new java.awt.Font("Tahoma", 0, 9)); // NOI18N
         baoloiXacThuc.setForeground(new java.awt.Color(255, 51, 51));
 
         jDate_NgaySinh.setDateFormatString("dd/MM/yyyy");
@@ -281,9 +276,9 @@ public class DangKyFrame extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jB_dangKyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jB_dangKyActionPerformed
-        String hoTen = jT_hoTen.getText();
-        String cccd = jT_CCCD.getText();
-        String tenDN = jT_tenDangNhap.getText();
+        String hoTen = jT_hoTen.getText().trim();
+        String cccd = jT_CCCD.getText().trim();
+        String tenDN = jT_tenDangNhap.getText().trim();
         String matKhau = new String(jPasswordField_matKhau.getPassword());
         String xacNhanMK = new String(jPasswordField_xacNhanMK.getPassword());
 
@@ -303,8 +298,8 @@ public class DangKyFrame extends javax.swing.JDialog {
             JOptionPane.showMessageDialog(this, "Tên đăng nhập đã tồn tại. Vui lòng chọn tên khác.", "Lỗi", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        if (matKhau.length() < 6) {
-            JOptionPane.showMessageDialog(this, "Mật khẩu phải có ít nhất 6 ký tự.", "Lỗi", JOptionPane.ERROR_MESSAGE);
+        if (matKhau.length() < 8) {
+            JOptionPane.showMessageDialog(this, "Mật khẩu phải có ít nhất 8 ký tự.", "Lỗi", JOptionPane.ERROR_MESSAGE);
             return;
         }
         if (!matKhau.equals(xacNhanMK)) {
@@ -313,7 +308,12 @@ public class DangKyFrame extends javax.swing.JDialog {
         }
 
         TaiKhoan tkMoi = new TaiKhoan(tenDN, matKhau, TaiKhoan.LoaiTaiKhoan.USER, hoTen, cccd);
-        quanLy.themTaiKhoan(tkMoi);
+        try {
+            var date = jDate_NgaySinh.getDate();
+            tkMoi.capNhatHoSo(jT_Email.getText().trim(), jT_SĐT.getText().trim(), date == null ? null : date.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate());
+            quanLy.themTaiKhoan(tkMoi);
+        }
+        catch (RuntimeException ex) { JOptionPane.showMessageDialog(this, ex.getMessage(), "Đăng ký thất bại", JOptionPane.ERROR_MESSAGE); return; }
 
         JOptionPane.showMessageDialog(this, "Đăng ký tài khoản thành công!", "Thành công", JOptionPane.INFORMATION_MESSAGE);
         this.dispose();

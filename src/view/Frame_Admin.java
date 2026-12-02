@@ -13,6 +13,10 @@ import model.VeMayBay;
 
 public class Frame_Admin extends javax.swing.JFrame {
 
+    private void safeAction(Runnable action) {
+        try { action.run(); } catch (RuntimeException e) { JOptionPane.showMessageDialog(this, e.getMessage(), "Không thể thực hiện", JOptionPane.ERROR_MESSAGE); }
+    }
+
     private CardLayout cardLayout;
 
     private view.PanelChuyenBay_Admin panelChuyenBay;
@@ -37,7 +41,9 @@ public class Frame_Admin extends javax.swing.JFrame {
         mainContentPanel.setBorder(null);
         setupAllPanelsAndEvents();
 //        pack();
-        setSize(1000, 700);
+        refreshGreeting();
+        util.UITheme.addThemeMenu(this);
+        util.UITheme.sizeWindow(this, 1250, 800);
         this.setLocationRelativeTo(null);
     }
 
@@ -80,6 +86,8 @@ public class Frame_Admin extends javax.swing.JFrame {
     private javax.swing.JPanel mainContentPanel;
     private view.PanelHeader_Admin panelHeader;
     // End of variables declaration//GEN-END:variables
+    public void refreshGreeting() { panelHeader.getjL_xinChao().setText("Xin chào, " + (taiKhoanDangNhap.getHoTen() == null ? taiKhoanDangNhap.getTenDangNhap() : taiKhoanDangNhap.getHoTen())); }
+
     private void setupAllPanelsAndEvents() {
         cardLayout = new CardLayout();
         mainContentPanel.setLayout(cardLayout);
@@ -119,68 +127,68 @@ public class Frame_Admin extends javax.swing.JFrame {
 
     //Panel Header
     private void setupHeaderEvents() {
-        panelHeader.getjB_qlChuyenBay().addActionListener(e -> {
+        panelHeader.getjB_qlChuyenBay().addActionListener(e -> safeAction(() -> {
             panelChuyenBay.loadDataToTable(quanLy);
             cardLayout.show(mainContentPanel, "quanLyChuyenBay");
-        });
+        }));
 
-        panelHeader.getjB_qlHang().addActionListener(e -> {
+        panelHeader.getjB_qlHang().addActionListener(e -> safeAction(() -> {
             panelHangHangKhong.loadDataToTable(quanLy);
             cardLayout.show(mainContentPanel, "quanLyHangHangKhong");
-        });
+        }));
 
-        panelHeader.getjB_qlMayBay().addActionListener(e -> {
+        panelHeader.getjB_qlMayBay().addActionListener(e -> safeAction(() -> {
             panelMayBay.loadDataToTable(quanLy);
             cardLayout.show(mainContentPanel, "quanLyMayBay");
-        });
+        }));
 
-        panelHeader.getjB_qlTaiKhoan().addActionListener(e -> {
+        panelHeader.getjB_qlTaiKhoan().addActionListener(e -> safeAction(() -> {
             panelTaiKhoan.loadDataToTable(quanLy);
             cardLayout.show(mainContentPanel, "quanLyTaiKhoan");
-        });
+        }));
 
-        panelHeader.getjB_qlHanhKhach().addActionListener(e -> {
+        panelHeader.getjB_qlHanhKhach().addActionListener(e -> safeAction(() -> {
             panelHanhKhach.loadDataToTable(quanLy);
             cardLayout.show(mainContentPanel, "quanLyHanhKhach");
-        });
+        }));
 
-        panelHeader.getjB_qlVe().addActionListener(e -> {
+        panelHeader.getjB_qlVe().addActionListener(e -> safeAction(() -> {
             panelVeMayBay.loadDataToTable(quanLy);
             cardLayout.show(mainContentPanel, "quanLyVe");
-        });
+        }));
 
-        panelHeader.getjB_thongKe().addActionListener(e -> {
+        panelHeader.getjB_thongKe().addActionListener(e -> safeAction(() -> {
             panelThongKe.loadComboBoxes(quanLy);
             cardLayout.show(mainContentPanel, "thongKe");
-        });
+        }));
 
-        panelHeader.getjB_dangXuat().addActionListener(e -> {
+        panelHeader.getjB_dangXuat().addActionListener(e -> safeAction(() -> {
             this.dispose();
             new DangNhapFrame().setVisible(true);
-        });
+        }));
 
-        panelHeader.getjB_doiMatKhau().addActionListener(e -> {
+        panelHeader.getjB_doiMatKhau().addActionListener(e -> safeAction(() -> {
             if (thayDoiMatKhauFrame == null || !thayDoiMatKhauFrame.isShowing()) {
                 thayDoiMatKhauFrame = new ThayDoiMatKhauFrame(quanLy, taiKhoanDangNhap, this);
                 thayDoiMatKhauFrame.setVisible(true);
             } else {
                 thayDoiMatKhauFrame.toFront();
             }
-        });
+        }));
 
-        panelHeader.getjB_suaThongTin().addActionListener(e -> {
+        panelHeader.getjB_suaThongTin().addActionListener(e -> safeAction(() -> {
             if (thayDoiThongTinFrame == null || !thayDoiThongTinFrame.isShowing()) {
                 thayDoiThongTinFrame = new ThayDoiThongTinFrame(quanLy, taiKhoanDangNhap, this);
                 thayDoiThongTinFrame.setVisible(true);
             } else {
                 thayDoiThongTinFrame.toFront();
             }
-        });
+        }));
     }
 
     //Panel Hang
     private void setupHangHangKhongEvents() {
-        panelHangHangKhong.getjB_them().addActionListener(e -> {
+        panelHangHangKhong.getjB_them().addActionListener(e -> safeAction(() -> {
             HangHangKhong hhk = panelHangHangKhong.getDataFromFields();
             if (hhk != null) {
                 // KIỂM TRA THÊM: Mã hãng đã tồn tại hay chưa
@@ -196,8 +204,8 @@ public class Frame_Admin extends javax.swing.JFrame {
                     panelHangHangKhong.clearFields();
                 }
             }
-        });
-        panelHangHangKhong.getjB_sua().addActionListener(e -> {
+        }));
+        panelHangHangKhong.getjB_sua().addActionListener(e -> safeAction(() -> {
             HangHangKhong hhk = panelHangHangKhong.getDataFromFields();
             if (hhk != null) {
                 quanLy.suaHang(hhk);
@@ -206,8 +214,8 @@ public class Frame_Admin extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(this, "Sửa hãng thành công!");
                 panelHangHangKhong.clearFields();
             }
-        });
-        panelHangHangKhong.getjB_xoa().addActionListener(e -> {
+        }));
+        panelHangHangKhong.getjB_xoa().addActionListener(e -> safeAction(() -> {
             String maHang = panelHangHangKhong.getjT_maHang().getText();
             if (maHang != null && !maHang.isEmpty()) {
                 // Kiểm tra ràng buộc trước khi xóa
@@ -232,15 +240,15 @@ public class Frame_Admin extends javax.swing.JFrame {
                     panelHangHangKhong.clearFields();
                 }
             }
-        });
-        panelHangHangKhong.getjB_lamMoi().addActionListener(e -> {
+        }));
+        panelHangHangKhong.getjB_lamMoi().addActionListener(e -> safeAction(() -> {
             panelHangHangKhong.clearFields();
-        });
+        }));
     }
 
     //Panel May bay
     private void setupMayBayEvents() {
-        panelMayBay.getjB_them().addActionListener(e -> {
+        panelMayBay.getjB_them().addActionListener(e -> safeAction(() -> {
             MayBay mb = panelMayBay.getDataFromFields();
             if (mb != null) {
                 quanLy.themMayBay(mb);
@@ -250,8 +258,8 @@ public class Frame_Admin extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(this, "Thêm máy bay thành công!");
                 panelMayBay.clearFields();
             }
-        });
-        panelMayBay.getjB_sua().addActionListener(e -> {
+        }));
+        panelMayBay.getjB_sua().addActionListener(e -> safeAction(() -> {
             MayBay mb = panelMayBay.getDataFromFields();
             if (mb != null) {
                 quanLy.suaMayBay(mb);
@@ -260,8 +268,8 @@ public class Frame_Admin extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(this, "Sửa máy bay thành công!");
                 panelMayBay.clearFields();
             }
-        });
-        panelMayBay.getjB_xoa().addActionListener(e -> {
+        }));
+        panelMayBay.getjB_xoa().addActionListener(e -> safeAction(() -> {
             String soHieu = panelMayBay.getjT_soHieuMB().getText();
             if (soHieu != null && !soHieu.isEmpty()) {
 
@@ -285,12 +293,12 @@ public class Frame_Admin extends javax.swing.JFrame {
                     panelMayBay.clearFields();
                 }
             }
-        });
-        panelMayBay.getjB_lamMoi().addActionListener(e -> {
+        }));
+        panelMayBay.getjB_lamMoi().addActionListener(e -> safeAction(() -> {
             panelMayBay.clearFields();
-        });
+        }));
 
-        panelMayBay.getjB_xuatExcel().addActionListener(e -> {
+        panelMayBay.getjB_xuatExcel().addActionListener(e -> safeAction(() -> {
             // Gọi phương thức dùng chung để lấy đường dẫn
             String filePath = layDuongDanLuuFileExcel();
 
@@ -304,12 +312,12 @@ public class Frame_Admin extends javax.swing.JFrame {
                     JOptionPane.showMessageDialog(this, "Có lỗi xảy ra khi xuất file: " + ex.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
                 }
             }
-        });
+        }));
     }
 
     //Panel Chuyến bay
     private void setupChuyenBayEvents() {
-        panelChuyenBay.getjB_them().addActionListener(e -> {
+        panelChuyenBay.getjB_them().addActionListener(e -> safeAction(() -> {
             ChuyenBay cb = panelChuyenBay.getDataFromFields();
             if (cb != null) {
                 quanLy.themChuyenBay(cb);
@@ -318,8 +326,8 @@ public class Frame_Admin extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(this, "Thêm chuyến bay thành công!");
                 panelChuyenBay.clearFields();
             }
-        });
-        panelChuyenBay.getjB_sua().addActionListener(e -> {
+        }));
+        panelChuyenBay.getjB_sua().addActionListener(e -> safeAction(() -> {
             ChuyenBay cb = panelChuyenBay.getDataFromFields();
             if (cb != null) {
                 quanLy.suaChuyenBay(cb);
@@ -328,8 +336,8 @@ public class Frame_Admin extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(this, "Sửa chuyến bay thành công!");
                 panelChuyenBay.clearFields();
             }
-        });
-        panelChuyenBay.getjB_xoa().addActionListener(e -> {
+        }));
+        panelChuyenBay.getjB_xoa().addActionListener(e -> safeAction(() -> {
             String soHieu = panelChuyenBay.getjT_soHieuCB().getText();
             if (soHieu != null && !soHieu.isEmpty()) {
                 int choice = JOptionPane.showConfirmDialog(
@@ -349,11 +357,11 @@ public class Frame_Admin extends javax.swing.JFrame {
                     panelChuyenBay.clearFields();
                 }
             }
-        });
-        panelChuyenBay.getjB_lamMoi().addActionListener(e -> {
+        }));
+        panelChuyenBay.getjB_lamMoi().addActionListener(e -> safeAction(() -> {
             panelChuyenBay.clearFields();
-        });
-        panelChuyenBay.getjB_xemVeConLai().addActionListener(e -> {
+        }));
+        panelChuyenBay.getjB_xemVeConLai().addActionListener(e -> safeAction(() -> {
             // KIỂM TRA: Nếu cửa sổ chưa được tạo HOẶC đã bị đóng
             if (dashboardFrame == null || !dashboardFrame.isShowing()) {
                 // Thì mới tạo cửa sổ mới
@@ -363,9 +371,9 @@ public class Frame_Admin extends javax.swing.JFrame {
                 // Nếu cửa sổ đã tồn tại và đang hiển thị, chỉ cần đưa nó lên trên cùng
                 dashboardFrame.toFront();
             }
-        });
+        }));
 
-        panelChuyenBay.getjB_xuatExcel().addActionListener(e -> {
+        panelChuyenBay.getjB_xuatExcel().addActionListener(e -> safeAction(() -> {
             // Gọi phương thức dùng chung để lấy đường dẫn
             String filePath = layDuongDanLuuFileExcel();
 
@@ -379,48 +387,23 @@ public class Frame_Admin extends javax.swing.JFrame {
                     JOptionPane.showMessageDialog(this, "Có lỗi xảy ra khi xuất file: " + ex.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
                 }
             }
-        });
+        }));
     }
 
     //Panel Vé máy bay
     private void setupVeMayBayEvents() {
-        // Sự kiện cho nút Sửa
-        panelVeMayBay.getjB_sua().addActionListener(e -> {
-            VeMayBay veSua = panelVeMayBay.getDataFromFields();
-            if (veSua == null) {
-                return;
-            }
-
-            try {
-                // Lấy giá mới từ JTextField
-                double giaMoi = Double.parseDouble(panelVeMayBay.getjT_giaVe().getText());
-
-                // Cập nhật thông tin vé (chủ yếu là hạng vé)
-                quanLy.suaVe(veSua);
-                quanLy.luuToanBoDuLieuVaoFile();
-                // Cập nhật giá của Chuyến bay tương ứng
-                ChuyenBay cb = quanLy.timChuyenBay(veSua.getSoHieuChuyenBay());
-                if (cb != null) {
-                    if (veSua.getHangVe() == VeMayBay.HangVe.PHO_THONG) {
-                        cb.setGiaPhoThong(giaMoi);
-                    } else {
-                        cb.setGiaThuongGia(giaMoi);
-                    }
-                    quanLy.suaChuyenBay(cb); // Lưu thay đổi giá của chuyến bay
-                    quanLy.luuToanBoDuLieuVaoFile();
-                }
-
-                JOptionPane.showMessageDialog(this, "Cập nhật vé và giá chuyến bay thành công!");
-                panelVeMayBay.loadDataToTable(quanLy);
-                panelVeMayBay.clearFields();
-
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "Giá vé phải là một con số.", "Lỗi", JOptionPane.ERROR_MESSAGE);
-            }
-        });
+        panelVeMayBay.getjB_sua().addActionListener(e -> safeAction(() -> {
+            VeMayBay updated = panelVeMayBay.getDataFromFields();
+            if (updated == null) return;
+            quanLy.suaVe(updated);
+            quanLy.luuToanBoDuLieuVaoFile();
+            panelVeMayBay.loadDataToTable(quanLy);
+            panelVeMayBay.clearFields();
+            JOptionPane.showMessageDialog(this, "Cập nhật vé thành công!");
+        }));
 
         // Sự kiện cho nút Xóa
-        panelVeMayBay.getjB_xoa().addActionListener(e -> {
+        panelVeMayBay.getjB_xoa().addActionListener(e -> safeAction(() -> {
             String maVe = panelVeMayBay.getjT_maVe().getText();
             if (maVe != null && !maVe.isEmpty()) {
                 int choice = JOptionPane.showConfirmDialog(this, "Bạn có chắc muốn xóa vé '" + maVe + "' không?", "Xác nhận", JOptionPane.YES_NO_OPTION);
@@ -432,19 +415,25 @@ public class Frame_Admin extends javax.swing.JFrame {
                     panelVeMayBay.clearFields();
                 }
             }
-        });
+        }));
 
         // Sự kiện cho nút Làm mới
-        panelVeMayBay.getjB_lamMoi().addActionListener(e -> {
+        panelVeMayBay.getjB_lamMoi().addActionListener(e -> safeAction(() -> {
             panelVeMayBay.clearFields();
-        });
+        }));
 
         // Sự kiện cho nút Thêm (chỉ thông báo)
-        panelVeMayBay.getjB_them().addActionListener(e -> {
-            JOptionPane.showMessageDialog(this, "Chức năng Thêm vé chỉ nên thực hiện khi có thông tin Hành khách. Vui lòng đặt vé từ giao diện User.", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
-        });
+        panelVeMayBay.getjB_them().addActionListener(e -> safeAction(() -> {
+            String cccd = JOptionPane.showInputDialog(this, "CCCD của hành khách đã đăng ký:");
+            if (cccd == null) return;
+            String flight = (String) panelVeMayBay.getjComboBox_soHieuCB().getSelectedItem();
+            VeMayBay.HangVe cabin = "Phổ thông".equals(panelVeMayBay.getjComboBox_hangVe().getSelectedItem()) ? VeMayBay.HangVe.PHO_THONG : VeMayBay.HangVe.THUONG_GIA;
+            VeMayBay booked = quanLy.datVe(cccd.trim(), flight, cabin);
+            panelVeMayBay.loadDataToTable(quanLy); panelVeMayBay.clearFields();
+            JOptionPane.showMessageDialog(this, "Đã tạo vé " + booked.getMaVe());
+        }));
         //Xuất file Excel
-        panelVeMayBay.getjB_xuatExcel().addActionListener(e -> {
+        panelVeMayBay.getjB_xuatExcel().addActionListener(e -> safeAction(() -> {
             // Gọi phương thức dùng chung để lấy đường dẫn
             String filePath = layDuongDanLuuFileExcel();
 
@@ -458,7 +447,7 @@ public class Frame_Admin extends javax.swing.JFrame {
                     JOptionPane.showMessageDialog(this, "Có lỗi xảy ra khi xuất file: " + ex.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
                 }
             }
-        });
+        }));
     }
 
     //Panel Hanh khach
@@ -504,13 +493,13 @@ public class Frame_Admin extends javax.swing.JFrame {
 //        });
 
         // Sự kiện cho nút Làm mới
-        panelHanhKhach.getjB_lamMoi().addActionListener(e -> {
+        panelHanhKhach.getjB_lamMoi().addActionListener(e -> safeAction(() -> {
             panelHanhKhach.loadDataToTable(quanLy);
             panelHanhKhach.clearFields();
             JOptionPane.showMessageDialog(this, "Đã làm mới danh sách hành khách!");
-        });
+        }));
         //Xuất file Excel
-        panelHanhKhach.getjB_xuatExcel().addActionListener(e -> {
+        panelHanhKhach.getjB_xuatExcel().addActionListener(e -> safeAction(() -> {
             // Gọi phương thức dùng chung để lấy đường dẫn
             String filePath = layDuongDanLuuFileExcel();
 
@@ -524,16 +513,16 @@ public class Frame_Admin extends javax.swing.JFrame {
                     JOptionPane.showMessageDialog(this, "Có lỗi xảy ra khi xuất file: " + ex.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
                 }
             }
-        });
+        }));
     }
 
     //Panel Thong ke
     private void setupThongKeEvents() {
-        panelThongKe.getjB_thongKe().addActionListener(e -> {
+        panelThongKe.getjB_thongKe().addActionListener(e -> safeAction(() -> {
             panelThongKe.thongKeDoanhThu(quanLy);
-        });
+        }));
 
-        panelThongKe.getjB_xuatExcel().addActionListener(e -> {
+        panelThongKe.getjB_xuatExcel().addActionListener(e -> safeAction(() -> {
             String filePath = layDuongDanLuuFileExcel();
 
             if (filePath != null) {
@@ -552,12 +541,12 @@ public class Frame_Admin extends javax.swing.JFrame {
                     JOptionPane.showMessageDialog(this, "Có lỗi xảy ra khi xuất file: " + ex.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
                 }
             }
-        });
+        }));
     }
 
     //Panel Tai khoan
     private void setupTaiKhoanEvents() {
-        panelTaiKhoan.getjB_them().addActionListener(e -> {
+        panelTaiKhoan.getjB_them().addActionListener(e -> safeAction(() -> {
             TaiKhoan tk = panelTaiKhoan.getDataFromFields();
             if (tk != null) {
                 quanLy.themTaiKhoan(tk);
@@ -566,8 +555,8 @@ public class Frame_Admin extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(this, "Thêm tài khoản thành công!");
                 panelTaiKhoan.clearFields();
             }
-        });
-        panelTaiKhoan.getjB_sua().addActionListener(e -> {
+        }));
+        panelTaiKhoan.getjB_sua().addActionListener(e -> safeAction(() -> {
             TaiKhoan tk = panelTaiKhoan.getDataFromFields();
             if (tk != null) {
                 quanLy.suaTaiKhoan(tk);
@@ -576,8 +565,8 @@ public class Frame_Admin extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(this, "Sửa tài khoản thành công!");
                 panelTaiKhoan.clearFields();
             }
-        });
-        panelTaiKhoan.getjB_xoa().addActionListener(e -> {
+        }));
+        panelTaiKhoan.getjB_xoa().addActionListener(e -> safeAction(() -> {
             String tenDangNhap = panelTaiKhoan.getjT_dangNhap().getText();
             if (tenDangNhap != null && !tenDangNhap.isEmpty()) {
                 int choice = JOptionPane.showConfirmDialog(this, "Bạn có chắc chắn muốn xóa tài khoản '" + tenDangNhap + "' không?", "Xác nhận xóa", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
@@ -589,11 +578,11 @@ public class Frame_Admin extends javax.swing.JFrame {
                     panelTaiKhoan.clearFields();
                 }
             }
-        });
-        panelTaiKhoan.getjB_lamMoi().addActionListener(e -> {
+        }));
+        panelTaiKhoan.getjB_lamMoi().addActionListener(e -> safeAction(() -> {
             panelTaiKhoan.clearFields();
-        });
-        panelTaiKhoan.getjB_xuatExcel().addActionListener(e -> {
+        }));
+        panelTaiKhoan.getjB_xuatExcel().addActionListener(e -> safeAction(() -> {
             // Gọi phương thức dùng chung để lấy đường dẫn
             String filePath = layDuongDanLuuFileExcel();
 
@@ -607,7 +596,7 @@ public class Frame_Admin extends javax.swing.JFrame {
                     JOptionPane.showMessageDialog(this, "Có lỗi xảy ra khi xuất file: " + ex.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
                 }
             }
-        });
+        }));
     }
 
     private String layDuongDanLuuFileExcel() {

@@ -117,9 +117,10 @@ public class AutoComplete {
         if (isUpdating) {
             return; // Nếu đang trong quá trình cập nhật thì bỏ qua
         }
-        String typedText = textField.getText().toLowerCase();
+        String typedText = SearchText.normalize(textField.getText());
 
         SwingUtilities.invokeLater(() -> {
+            if (!textField.isShowing() || !textField.hasFocus() || !typedText.equals(SearchText.normalize(textField.getText()))) return;
             listModel.clear();
             if (typedText.isEmpty()) {
                 popupMenu.setVisible(false);
@@ -127,7 +128,7 @@ public class AutoComplete {
             }
 
             allSuggestions.stream()
-                    .filter(suggestion -> suggestion.toLowerCase().contains(typedText))
+                    .filter(suggestion -> SearchText.normalize(suggestion).contains(typedText)).distinct().sorted().limit(12)
                     .forEach(listModel::addElement);
 
             if (!listModel.isEmpty()) {
@@ -155,13 +156,7 @@ public class AutoComplete {
 
     // Hàm tiện ích để tạo độ trễ
     private void setTimeout(Runnable runnable, int delay) {
-        new Thread(() -> {
-            try {
-                Thread.sleep(delay);
-                runnable.run();
-            } catch (Exception e) {
-                System.err.println(e);
-            }
-        }).start();
+        javax.swing.Timer timer = new javax.swing.Timer(delay, e -> runnable.run());
+        timer.setRepeats(false); timer.start();
     }
 }

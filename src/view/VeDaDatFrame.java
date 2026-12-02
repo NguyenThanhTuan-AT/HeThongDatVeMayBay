@@ -12,6 +12,17 @@ public class VeDaDatFrame extends javax.swing.JFrame {
 
     public VeDaDatFrame(JFrame parent, QuanLyChung quanLy, VeMayBay ve) {
         initComponents();
+        jLabel1.setFont(util.UITheme.title());
+        jL_tenHang.setFont(util.UITheme.section());
+        jL_soHieuChuyenBay.setFont(util.UITheme.body());
+        jL_ngayBay.setFont(util.UITheme.body());
+        jL_tenHanhKhach.setFont(util.UITheme.section());
+        jL_diemDi.setFont(util.UITheme.body());
+        jL_diemDen.setFont(util.UITheme.body());
+        jL_gioDi.setFont(util.UITheme.body());
+        jL_hangVe.setFont(util.UITheme.body());
+        jL_maVe.setFont(util.UITheme.body());
+        jL_CCCD.setFont(util.UITheme.body());
 
         this.setTitle("Chi Tiết Vé Điện Tử - " + ve.getMaVe());
         this.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // Chỉ đóng cửa sổ này
@@ -23,8 +34,7 @@ public class VeDaDatFrame extends javax.swing.JFrame {
         String tenHang = "Không rõ";
         if (cb != null) {
             // Từ chuyến bay -> máy bay -> hãng
-            String maHang = quanLy.timMayBay(cb.getSoHieuMayBay()).getMaHang();
-            tenHang = quanLy.timHang(maHang).getTenHang();
+            tenHang = quanLy.tenHangCuaChuyenBay(cb);
         }
 
         // --- Định dạng dữ liệu cho đẹp hơn ---
@@ -33,7 +43,7 @@ public class VeDaDatFrame extends javax.swing.JFrame {
         jL_tenHang.setText(tenHang.toUpperCase());
         jL_soHieuChuyenBay.setText(cb != null ? cb.getSoHieuChuyenBay() : "N/A");
         jL_ngayBay.setText(cb != null ? cb.getThoiGianDi().format(util.DateTimeUtil.DATE_FORMATTER) : "N/A");
-        jL_tenHanhKhach.setText(hk != null ? hk.getHoTen().toUpperCase() : "N/A");
+        jL_tenHanhKhach.setText(hk != null && hk.getHoTen() != null ? hk.getHoTen().toUpperCase() : "N/A");
         jL_CCCD.setText(hk != null ? hk.getCccd() : "N/A");
         jL_diemDi.setText(cb != null ? cb.getDiemDi() : "N/A");
         jL_diemDen.setText(cb != null ? cb.getDiemDen() : "N/A");
@@ -73,33 +83,23 @@ public class VeDaDatFrame extends javax.swing.JFrame {
         jL_CCCD = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-
-        jLabel1.setFont(new java.awt.Font("Tahoma", 0, 18)); // NOI18N
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel1.setText("VÉ MÁY BAY");
 
         jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel2.setText("HÃNG HÀNG KHÔNG");
-
-        jL_tenHang.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jL_tenHang.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
 
         jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel3.setText("CHUYẾN BAY");
-
-        jL_soHieuChuyenBay.setFont(new java.awt.Font("Consolas", 0, 14)); // NOI18N
         jL_soHieuChuyenBay.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
 
         jLabel4.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel4.setText("NGÀY BAY");
-
-        jL_ngayBay.setFont(new java.awt.Font("Consolas", 0, 14)); // NOI18N
         jL_ngayBay.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
 
         jLabel5.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel5.setText("HÀNH KHÁCH");
-
-        jL_tenHanhKhach.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jL_tenHanhKhach.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
 
         jLabel11.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -107,33 +107,23 @@ public class VeDaDatFrame extends javax.swing.JFrame {
 
         jLabel6.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel6.setText("CHẶNG BAY");
-
-        jL_diemDi.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         jL_diemDi.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jL_diemDi.setToolTipText("");
 
         jLabel7.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel7.setText("---------->");
-
-        jL_diemDen.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         jL_diemDen.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
 
         jLabel8.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel8.setText("GIỜ ĐI");
-
-        jL_gioDi.setFont(new java.awt.Font("Consolas", 0, 14)); // NOI18N
         jL_gioDi.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
 
         jLabel9.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel9.setText("HẠNG VÉ ");
-
-        jL_hangVe.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         jL_hangVe.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
 
         jLabel10.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel10.setText("MÃ VÉ");
-
-        jL_maVe.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         jL_maVe.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
 
         jB_Luu.setText("Đóng");
@@ -142,8 +132,6 @@ public class VeDaDatFrame extends javax.swing.JFrame {
                 jB_LuuActionPerformed(evt);
             }
         });
-
-        jL_CCCD.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         jL_CCCD.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());

@@ -1,0 +1,10 @@
+/target/
+/build/
+/dist/
+/data/
+/nbproject/private/
+/.idea/
+*.iml
+*.class
+*.log
+*.xlsx
