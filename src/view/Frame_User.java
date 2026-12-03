@@ -23,6 +23,8 @@ public class Frame_User extends javax.swing.JFrame {
     private view.PanelThongTinDatVe_User panelThongTinDatVe;
     private view.PanelVeCuaToi_User panelVeCuaToi;
     private VeDaDatFrame veDaDatFrame;
+    private ThayDoiMatKhauFrame doiMKFrame;
+    private ThayDoiThongTinFrame doiTTFrame;
 
     // Các đối tượng logic
     private QuanLyChung quanLy;
@@ -42,7 +44,6 @@ public class Frame_User extends javax.swing.JFrame {
         mainContentPanel.setBorder(null);
         setupAllPanelsAndEvents(quanLy);
 
-        panelHeader.getjL_xinChao().setText("Xin chào, " + taiKhoanDangNhap.getHoTen());
 
 //        pack();
         refreshGreeting();
@@ -135,6 +136,9 @@ public class Frame_User extends javax.swing.JFrame {
             cardLayout.show(mainContentPanel, "veCuaToi");
         });
         panelHeader.getJbDangXuat().addActionListener(e -> {
+            if (doiMKFrame != null) doiMKFrame.dispose();
+            if (doiTTFrame != null) doiTTFrame.dispose();
+            if (veDaDatFrame != null) veDaDatFrame.dispose();
             this.dispose();
             new DangNhapFrame().setVisible(true);
         });
@@ -143,15 +147,15 @@ public class Frame_User extends javax.swing.JFrame {
         panelHeader.getjB_doiMatKhau().addActionListener(e -> {
             // Tạo và hiển thị Frame đổi mật khẩu
             // Truyền vào đối tượng quanLy và taiKhoan hiện tại
-            ThayDoiMatKhauFrame doiMKFrame = new ThayDoiMatKhauFrame(quanLy, taiKhoanDangNhap, this);
-            doiMKFrame.setVisible(true);
+            if (doiMKFrame == null || !doiMKFrame.isDisplayable()) doiMKFrame = new ThayDoiMatKhauFrame(quanLy, taiKhoanDangNhap, this);
+            doiMKFrame.setVisible(true); doiMKFrame.toFront();
         });
 
         // Sự kiện cho nút Sửa thông tin
         panelHeader.getjB_suaThongTin().addActionListener(e -> {
             // Tạo và hiển thị Frame sửa thông tin
-            ThayDoiThongTinFrame doiTTFrame = new ThayDoiThongTinFrame(quanLy, taiKhoanDangNhap, this);
-            doiTTFrame.setVisible(true);
+            if (doiTTFrame == null || !doiTTFrame.isDisplayable()) doiTTFrame = new ThayDoiThongTinFrame(quanLy, taiKhoanDangNhap, this);
+            doiTTFrame.setVisible(true); doiTTFrame.toFront();
         });
 
         // Sự kiện trên panel tìm kiếm

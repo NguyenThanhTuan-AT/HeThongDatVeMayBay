@@ -92,4 +92,46 @@ class QuanLyChungTest {
         assertEquals(LocalDate.of(2000,1,1),reload.timTaiKhoan("demo").getNgaySinh());
         assertEquals("Tên Mới",reload.timHanhKhach(id).getHoTen());
     }
+    @Test void crudAutomaticallyPersistsAndRollsBackCascade() throws Exception {
+        var f = flight(); var v = q.datVe(id,"T01",VeMayBay.HangVe.PHO_THONG);
+        assertNotNull(new QuanLyChung().timChuyenBay("T01"));
+        Path blocked = Files.createFile(temp.resolve("blocked"));
+        System.setProperty("flightdesk.data",blocked.toString());
+        try {
+            assertThrows(RuntimeException.class, () -> q.xoaChuyenBay("T01"));
+            assertSame(f,q.timChuyenBay("T01")); assertSame(v,q.timVe(v.getMaVe()));
+            assertEquals(1,f.getSoVeDaBan());
+            assertTrue(q.timHanhKhach(id).getDanhSachMaVe().contains(v.getMaVe()));
+            assertThrows(RuntimeException.class, () -> q.suaVe(new VeMayBay(v.getMaVe(),"T01",VeMayBay.HangVe.THUONG_GIA,id)));
+            assertTrue(v.laPhoThong()); assertEquals(100.0,v.getGiaDaMua());
+            assertThrows(RuntimeException.class, () -> q.themTaiKhoan(new TaiKhoan("newuser","StrongPass123!",TaiKhoan.LoaiTaiKhoan.USER,"Khách","000000000009")));
+            assertNull(q.timTaiKhoan("newuser")); assertNull(q.timHanhKhach("000000000009"));
+        } finally { System.setProperty("flightdesk.data",temp.toString()); }
+        assertNotNull(new QuanLyChung().timVe(v.getMaVe()));
+        q.xoaChuyenBay("T01"); assertNull(new QuanLyChung().timVe(v.getMaVe()));
+    }
+    @Test void updateProfileAndPasswordWithoutLosingCredentials() throws Exception {
+        var account=q.timTaiKhoan("demo"); var edit=account.banSao(); edit.setHoTen("Tên mới");
+        q.suaTaiKhoan(edit); assertTrue(q.kiemTraDangNhap("demo","DemoUser2026!"));
+        q.capNhatHoSo("demo","Tên mới","demo@example.test","0912345678",LocalDate.of(2000,1,1));
+        assertEquals("demo@example.test",new QuanLyChung().timTaiKhoan("demo").getEmail());
+        Path blocked=Files.createFile(temp.resolve("blocked"));
+        System.setProperty("flightdesk.data",blocked.toString());
+        try {
+            assertThrows(RuntimeException.class, () -> q.doiMatKhau("demo","DemoUser2026!","NewPass123!"));
+            assertTrue(account.kiemTraMatKhau("DemoUser2026!"));
+            assertThrows(RuntimeException.class, () -> q.capNhatHoSo("demo","Sai","new@example.test","0912345678",LocalDate.of(2001,1,1)));
+            assertEquals("Tên mới",account.getHoTen()); assertEquals("demo@example.test",account.getEmail());
+        } finally { System.setProperty("flightdesk.data",temp.toString()); }
+    }
+    @Test void safeGetterAndSuggestions() {
+        var d=LocalDateTime.now().plusDays(9);
+        var bad=new ChuyenBay("BAD","FD-A01","A","B",d,d.minusHours(1),1,2,100,200);
+        assertEquals(d.minusHours(1),bad.getThoiGianDen());
+        assertThrows(IllegalArgumentException.class,()->q.themChuyenBay(bad));
+        q.themHang(new HangHangKhong("DN","Đà Nẵng"));
+        assertTrue(q.goiYTenHangHangKhong("da nang").contains("Đà Nẵng"));
+        assertFalse(q.goiYMaChuyenBay(null).isEmpty()); assertTrue(q.locChuyenBayTheoHang(null).isEmpty());
+        assertThrows(IllegalArgumentException.class,()->q.xoaHang(null));
+    }
 }

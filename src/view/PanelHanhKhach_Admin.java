@@ -66,14 +66,14 @@ public class PanelHanhKhach_Admin extends BaseAdminPanel<HanhKhach> {
             }
         });
         jB_sau.addActionListener(e -> {
-            int totalPages = (int) Math.ceil((double) filteredList.size() / ITEMS_PER_PAGE);
+            int totalPages = util.TablePaginationHelper.totalPages(filteredList.size(), ITEMS_PER_PAGE);
             if (currentPage < totalPages) {
                 currentPage++;
                 updateTableAndPagination();
             }
         });
         jB_cuoi.addActionListener(e -> {
-            int totalPages = (int) Math.ceil((double) filteredList.size() / ITEMS_PER_PAGE);
+            int totalPages = util.TablePaginationHelper.totalPages(filteredList.size(), ITEMS_PER_PAGE);
             currentPage = totalPages > 0 ? totalPages : 1;
             updateTableAndPagination();
         });
@@ -456,16 +456,9 @@ public class PanelHanhKhach_Admin extends BaseAdminPanel<HanhKhach> {
         }
 
         // Tính toán phân trang
-        int totalItems = filteredList.size();
-        int totalPages = (int) Math.ceil((double) totalItems / ITEMS_PER_PAGE);
-        totalPages = totalPages > 0 ? totalPages : 1;
-        if (currentPage > totalPages) {
-            currentPage = totalPages;
-        }
-
-        int startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-        int endIndex = Math.min(startIndex + ITEMS_PER_PAGE, totalItems);
-        List<HanhKhach> pagedList = filteredList.subList(startIndex, endIndex);
+        int totalPages = util.TablePaginationHelper.totalPages(filteredList.size(), ITEMS_PER_PAGE);
+        currentPage = util.TablePaginationHelper.clamp(currentPage, totalPages);
+        List<HanhKhach> pagedList = util.TablePaginationHelper.page(filteredList, currentPage, ITEMS_PER_PAGE);
 
         // Hiển thị
         tableModel.setRowCount(0);

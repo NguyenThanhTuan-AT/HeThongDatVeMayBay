@@ -163,6 +163,9 @@ public class Frame_Admin extends javax.swing.JFrame {
         }));
 
         panelHeader.getjB_dangXuat().addActionListener(e -> safeAction(() -> {
+            if (thayDoiMatKhauFrame != null) thayDoiMatKhauFrame.dispose();
+            if (thayDoiThongTinFrame != null) thayDoiThongTinFrame.dispose();
+            if (dashboardFrame != null) dashboardFrame.dispose();
             this.dispose();
             new DangNhapFrame().setVisible(true);
         }));
@@ -197,7 +200,7 @@ public class Frame_Admin extends javax.swing.JFrame {
                 } else {
                     // Chỉ thêm khi mã hãng chưa tồn tại
                     quanLy.themHang(hhk);
-                    quanLy.luuToanBoDuLieuVaoFile();
+
                     panelHangHangKhong.loadDataToTable(quanLy);
                     panelMayBay.loadMaHang(quanLy);
                     JOptionPane.showMessageDialog(this, "Thêm hãng thành công!");
@@ -209,7 +212,7 @@ public class Frame_Admin extends javax.swing.JFrame {
             HangHangKhong hhk = panelHangHangKhong.getDataFromFields();
             if (hhk != null) {
                 quanLy.suaHang(hhk);
-                quanLy.luuToanBoDuLieuVaoFile();
+
                 panelHangHangKhong.loadDataToTable(quanLy);
                 JOptionPane.showMessageDialog(this, "Sửa hãng thành công!");
                 panelHangHangKhong.clearFields();
@@ -233,7 +236,7 @@ public class Frame_Admin extends javax.swing.JFrame {
                 int choice = JOptionPane.showConfirmDialog(this, "Bạn có chắc chắn muốn xóa hãng '" + maHang + "' không?", "Xác nhận xóa", JOptionPane.YES_NO_OPTION);
                 if (choice == JOptionPane.YES_OPTION) {
                     quanLy.xoaHang(maHang);
-                    quanLy.luuToanBoDuLieuVaoFile();
+
                     panelHangHangKhong.loadDataToTable(quanLy);
                     panelMayBay.loadMaHang(quanLy);
                     JOptionPane.showMessageDialog(this, "Xóa hãng thành công!");
@@ -252,7 +255,7 @@ public class Frame_Admin extends javax.swing.JFrame {
             MayBay mb = panelMayBay.getDataFromFields();
             if (mb != null) {
                 quanLy.themMayBay(mb);
-                quanLy.luuToanBoDuLieuVaoFile();
+
                 panelMayBay.loadDataToTable(quanLy);
                 panelChuyenBay.loadSoHieuMayBay(quanLy);
                 JOptionPane.showMessageDialog(this, "Thêm máy bay thành công!");
@@ -263,7 +266,7 @@ public class Frame_Admin extends javax.swing.JFrame {
             MayBay mb = panelMayBay.getDataFromFields();
             if (mb != null) {
                 quanLy.suaMayBay(mb);
-                quanLy.luuToanBoDuLieuVaoFile();
+
                 panelMayBay.loadDataToTable(quanLy);
                 JOptionPane.showMessageDialog(this, "Sửa máy bay thành công!");
                 panelMayBay.clearFields();
@@ -285,9 +288,8 @@ public class Frame_Admin extends javax.swing.JFrame {
                 int choice = JOptionPane.showConfirmDialog(this, "Bạn có chắc chắn muốn xóa máy bay '" + soHieu + "' không?", "Xác nhận xóa", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
                 if (choice == JOptionPane.YES_OPTION) {
                     quanLy.xoaMayBay(soHieu);
-                    quanLy.luuToanBoDuLieuVaoFile();
+
                     panelMayBay.loadDataToTable(quanLy);
-                    panelChuyenBay.loadSoHieuMayBay(quanLy);
                     panelChuyenBay.loadSoHieuMayBay(quanLy); // Cập nhật combobox
                     JOptionPane.showMessageDialog(this, "Xóa máy bay thành công!");
                     panelMayBay.clearFields();
@@ -321,7 +323,7 @@ public class Frame_Admin extends javax.swing.JFrame {
             ChuyenBay cb = panelChuyenBay.getDataFromFields();
             if (cb != null) {
                 quanLy.themChuyenBay(cb);
-                quanLy.luuToanBoDuLieuVaoFile();
+
                 panelChuyenBay.loadDataToTable(quanLy);
                 JOptionPane.showMessageDialog(this, "Thêm chuyến bay thành công!");
                 panelChuyenBay.clearFields();
@@ -331,7 +333,7 @@ public class Frame_Admin extends javax.swing.JFrame {
             ChuyenBay cb = panelChuyenBay.getDataFromFields();
             if (cb != null) {
                 quanLy.suaChuyenBay(cb);
-                quanLy.luuToanBoDuLieuVaoFile();
+
                 panelChuyenBay.loadDataToTable(quanLy);
                 JOptionPane.showMessageDialog(this, "Sửa chuyến bay thành công!");
                 panelChuyenBay.clearFields();
@@ -351,7 +353,7 @@ public class Frame_Admin extends javax.swing.JFrame {
                 // Chỉ thực hiện xóa nếu người dùng chọn "Yes"
                 if (choice == JOptionPane.YES_OPTION) {
                     quanLy.xoaChuyenBay(soHieu);
-                    quanLy.luuToanBoDuLieuVaoFile();
+
                     panelChuyenBay.loadDataToTable(quanLy);
                     JOptionPane.showMessageDialog(this, "Xóa chuyến bay thành công!");
                     panelChuyenBay.clearFields();
@@ -396,7 +398,7 @@ public class Frame_Admin extends javax.swing.JFrame {
             VeMayBay updated = panelVeMayBay.getDataFromFields();
             if (updated == null) return;
             quanLy.suaVe(updated);
-            quanLy.luuToanBoDuLieuVaoFile();
+
             panelVeMayBay.loadDataToTable(quanLy);
             panelVeMayBay.clearFields();
             JOptionPane.showMessageDialog(this, "Cập nhật vé thành công!");
@@ -409,7 +411,7 @@ public class Frame_Admin extends javax.swing.JFrame {
                 int choice = JOptionPane.showConfirmDialog(this, "Bạn có chắc muốn xóa vé '" + maVe + "' không?", "Xác nhận", JOptionPane.YES_NO_OPTION);
                 if (choice == JOptionPane.YES_OPTION) {
                     quanLy.xoaVe(maVe);
-                    quanLy.luuToanBoDuLieuVaoFile();
+
                     JOptionPane.showMessageDialog(this, "Xóa vé thành công!");
                     panelVeMayBay.loadDataToTable(quanLy);
                     panelVeMayBay.clearFields();
@@ -528,13 +530,13 @@ public class Frame_Admin extends javax.swing.JFrame {
             if (filePath != null) {
                 try {
                     javax.swing.table.TableModel model = panelThongKe.getjTable().getModel();
-                    String tongDoanhThu = panelThongKe.getjT_tongDoanhThu().getText();
+
 
                     if (model.getRowCount() == 0) {
                         JOptionPane.showMessageDialog(this, "Không có dữ liệu thống kê để xuất.", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
                         return;
                     }
-                    util.ExcelUtil.xuatFileExcelThongKe(model, tongDoanhThu, filePath);
+                    util.ExcelUtil.xuatFileExcelThongKe(model, filePath);
 
                     JOptionPane.showMessageDialog(this, "Xuất file báo cáo thành công!\nĐã lưu tại: " + filePath, "Thành công", JOptionPane.INFORMATION_MESSAGE);
                 } catch (Exception ex) {
@@ -550,7 +552,7 @@ public class Frame_Admin extends javax.swing.JFrame {
             TaiKhoan tk = panelTaiKhoan.getDataFromFields();
             if (tk != null) {
                 quanLy.themTaiKhoan(tk);
-                quanLy.luuToanBoDuLieuVaoFile();
+
                 panelTaiKhoan.loadDataToTable(quanLy);
                 JOptionPane.showMessageDialog(this, "Thêm tài khoản thành công!");
                 panelTaiKhoan.clearFields();
@@ -559,8 +561,10 @@ public class Frame_Admin extends javax.swing.JFrame {
         panelTaiKhoan.getjB_sua().addActionListener(e -> safeAction(() -> {
             TaiKhoan tk = panelTaiKhoan.getDataFromFields();
             if (tk != null) {
+                if (tk.getTenDangNhap().equals(taiKhoanDangNhap.getTenDangNhap()) && !tk.laAdmin()) throw new IllegalArgumentException("Không thể tự bỏ quyền quản trị trong phiên hiện tại.");
                 quanLy.suaTaiKhoan(tk);
-                quanLy.luuToanBoDuLieuVaoFile();
+                refreshGreeting();
+
                 panelTaiKhoan.loadDataToTable(quanLy);
                 JOptionPane.showMessageDialog(this, "Sửa tài khoản thành công!");
                 panelTaiKhoan.clearFields();
@@ -571,8 +575,9 @@ public class Frame_Admin extends javax.swing.JFrame {
             if (tenDangNhap != null && !tenDangNhap.isEmpty()) {
                 int choice = JOptionPane.showConfirmDialog(this, "Bạn có chắc chắn muốn xóa tài khoản '" + tenDangNhap + "' không?", "Xác nhận xóa", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
                 if (choice == JOptionPane.YES_OPTION) {
+                    if (tenDangNhap.equals(taiKhoanDangNhap.getTenDangNhap())) throw new IllegalArgumentException("Không thể xóa tài khoản đang đăng nhập.");
                     quanLy.xoaTaiKhoan(tenDangNhap);
-                    quanLy.luuToanBoDuLieuVaoFile();
+
                     panelTaiKhoan.loadDataToTable(quanLy);
                     JOptionPane.showMessageDialog(this, "Xóa tài khoản thành công!");
                     panelTaiKhoan.clearFields();

@@ -215,8 +215,8 @@ public class ThayDoiMatKhauFrame extends javax.swing.JFrame {
             return;
         }
         // Cập nhật mật khẩu mới và lưu vào file
-        taiKhoanHienTai.setMatKhau(matKhauMoi);
-        quanLy.suaTaiKhoan(taiKhoanHienTai);
+        try { quanLy.doiMatKhau(taiKhoanHienTai.getTenDangNhap(),matKhauHienTai,matKhauMoi); }
+        catch (RuntimeException ex) { JOptionPane.showMessageDialog(this,ex.getMessage(),"Lỗi",JOptionPane.ERROR_MESSAGE); return; }
         JOptionPane.showMessageDialog(this, "Đổi mật khẩu thành công!");
         this.dispose();
     }

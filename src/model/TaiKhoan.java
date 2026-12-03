@@ -113,6 +113,13 @@ public class TaiKhoan {
         setMatKhau(matKhauMoi);
     }
 
+    // Bản sao nội bộ, không băm lại mật khẩu đã mã hóa.
+    public TaiKhoan banSao() { TaiKhoan copy = new TaiKhoan(); copy.tenDangNhap = tenDangNhap; copy.khoiPhuc(this); return copy; }
+    void khoiPhuc(TaiKhoan old) {
+        matKhau = old.matKhau; loaiTaiKhoan = old.loaiTaiKhoan; hoTen = old.hoTen; cccd = old.cccd;
+        email = old.email; soDienThoai = old.soDienThoai; ngaySinh = old.ngaySinh;
+    }
+
     public void capNhatThongTin(TaiKhoan moi) {
         this.matKhau = moi.getMatKhau();
         this.loaiTaiKhoan = moi.getLoaiTaiKhoan();

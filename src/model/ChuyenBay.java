@@ -103,9 +103,6 @@ public class ChuyenBay {
     }
 
     public LocalDateTime getThoiGianDen() {
-        if (thoiGianDi != null && thoiGianDen != null && thoiGianDen.isBefore(thoiGianDi)) {
-            throw new IllegalArgumentException("Thời gian đến phải sau thời gian đi");
-        }
         return thoiGianDen;
     }
 

@@ -68,6 +68,9 @@ public class VeMayBay {
         giaDaMua = gia;
     }
 
+    VeMayBay banSao() { VeMayBay v = new VeMayBay(maVe, soHieuChuyenBay, hangVe, cccdHanhKhach); v.giaDaMua = giaDaMua; v.cccdNguoiDat = cccdNguoiDat; return v; }
+    void khoiPhuc(VeMayBay v) { soHieuChuyenBay = v.soHieuChuyenBay; hangVe = v.hangVe; cccdHanhKhach = v.cccdHanhKhach; giaDaMua = v.giaDaMua; cccdNguoiDat = v.cccdNguoiDat; }
+
     public boolean laThuongGia() {
         return hangVe == HangVe.THUONG_GIA;
     }

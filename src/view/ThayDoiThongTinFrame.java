@@ -10,6 +10,19 @@ public class ThayDoiThongTinFrame extends javax.swing.JFrame {
     private QuanLyChung quanLy;
     private TaiKhoan taiKhoanHienTai;
     private java.awt.Frame parent;
+    private final javax.swing.JTextField emailField = new javax.swing.JTextField(24);
+    private final javax.swing.JTextField phoneField = new javax.swing.JTextField(24);
+    private final javax.swing.JTextField birthField = new javax.swing.JTextField(24);
+    private void showProfileFields() {
+        javax.swing.JPanel form = new javax.swing.JPanel(new java.awt.GridBagLayout());
+        form.setBorder(javax.swing.BorderFactory.createEmptyBorder(20,20,20,20));
+        java.awt.GridBagConstraints c = new java.awt.GridBagConstraints(); c.insets = new java.awt.Insets(5,5,5,5); c.anchor = java.awt.GridBagConstraints.WEST;
+        c.gridx=0; c.gridy=0; c.gridwidth=2; form.add(jLabel2,c); c.gridwidth=1;
+        Object[][] rows = {{"Tên đăng nhập",jT_tenDangNhap},{"Họ tên",jT_hoTen},{"CCCD",jT_CCCD},{"Email",emailField},{"Số điện thoại",phoneField},{"Ngày sinh (yyyy-MM-dd)",birthField}};
+        for (Object[] row : rows) { c.gridy++; c.gridx=0; c.weightx=0; c.fill=java.awt.GridBagConstraints.NONE; form.add(new javax.swing.JLabel((String)row[0]),c); c.gridx=1; c.weightx=1; c.fill=java.awt.GridBagConstraints.HORIZONTAL; form.add((javax.swing.JComponent)row[1],c); }
+        c.gridy++; c.gridx=0; c.gridwidth=2; javax.swing.JPanel buttons=new javax.swing.JPanel(); buttons.add(jButton_capNhat); buttons.add(jButton_huy); form.add(buttons,c);
+        setContentPane(form); pack();
+    }
 
     public ThayDoiThongTinFrame(QuanLyChung quanLy, TaiKhoan taiKhoan, java.awt.Frame parent) {
         this.quanLy = quanLy;
@@ -42,6 +55,9 @@ public class ThayDoiThongTinFrame extends javax.swing.JFrame {
         });
         jButton_capNhat.addActionListener(this::jButton_capNhatActionPerformed);
         jButton_huy.addActionListener(this::jButton_huyActionPerformed);
+        emailField.setText(taiKhoan.getEmail()); phoneField.setText(taiKhoan.getSoDienThoai());
+        birthField.setText(taiKhoan.getNgaySinh()==null ? "" : taiKhoan.getNgaySinh().toString());
+        showProfileFields(); getRootPane().setDefaultButton(jButton_capNhat);
         this.setLocationRelativeTo(parent);
     }
 
@@ -141,7 +157,8 @@ public class ThayDoiThongTinFrame extends javax.swing.JFrame {
         }
 
         try {
-            quanLy.capNhatHoTen(taiKhoanHienTai.getTenDangNhap(), hoTenMoi);
+            String date = birthField.getText().trim();
+            quanLy.capNhatHoSo(taiKhoanHienTai.getTenDangNhap(), hoTenMoi,emailField.getText().trim(),phoneField.getText().trim(),date.isEmpty()?null:java.time.LocalDate.parse(date));
             if (parent instanceof Frame_User f) f.refreshGreeting();
             if (parent instanceof Frame_Admin f) f.refreshGreeting();
         } catch (RuntimeException ex) {

@@ -8,7 +8,6 @@ import model.VeMayBay;
 
 public class VeDaDatFrame extends javax.swing.JFrame {
 
-    private Frame_User frameUser;
 
     public VeDaDatFrame(JFrame parent, QuanLyChung quanLy, VeMayBay ve) {
         initComponents();
@@ -51,7 +50,6 @@ public class VeDaDatFrame extends javax.swing.JFrame {
         jL_hangVe.setText(hangVeDisplay.toUpperCase());
         jL_maVe.setText(ve.getMaVe());
 
-        this.setLocationRelativeTo(frameUser);
         this.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
     }
 
